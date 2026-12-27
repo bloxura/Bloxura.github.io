@@ -348,7 +348,7 @@ const pages = {
         db.from('friend_requests')
           .select('sender_id,receiver_id')
           .eq('status','accepted')
-          .or(\`sender_id.eq.\${me.id},receiver_id.eq.\${me.id}\`)
+          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
       );
 
       const ids = requests.map(request =>
