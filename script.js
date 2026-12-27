@@ -214,7 +214,7 @@ const pages = {
 
       <div class="classic-home">
         <div class="welcome">
-          <div class="welcome-avatar">${avatar(me.colors)}</div>
+          <a href="#profile/${encodeURIComponent(me.nick)}" class="welcome-avatar">${avatar(me.colors)}</a>
           <div><h1>hello, ${escapeHTML(me.nick)}!</h1></div>
         </div>
 
