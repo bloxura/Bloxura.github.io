@@ -355,14 +355,12 @@ const pages = {
         request.sender_id === me.id ? request.receiver_id : request.sender_id
       );
 
-  if (!ids.length) {
-  friendsBox.innerHTML = `
-    <span class="empty-friends">
-      You don't have any friends yet. <a href="#friends">Find friends</a>
-    </span>
-  `;
-  return;
-  }
+      if (!ids.length) {
+        friendsBox.innerHTML = `
+          <span class="empty-friends">
+            You don't have any friends yet. <a href="#friends">Find friends</a>
+          </span>
+        `;
         return;
       }
 
@@ -372,14 +370,14 @@ const pages = {
           .in('id',ids)
       );
 
-      friendsBox.innerHTML = friends.map(friend => \`
-        <a class="friend-card" href="#profile/\${encodeURIComponent(friend.nick)}">
+      friendsBox.innerHTML = friends.map(friend => `
+        <a class="friend-card" href="#profile/${encodeURIComponent(friend.nick)}">
           <div class="friend-circle">
-            \${avatar({head:friend.head,torso:friend.torso,legs:friend.legs})}
+            ${avatar({head:friend.head,torso:friend.torso,legs:friend.legs})}
           </div>
-          <span class="friend-name">\${escapeHTML(friend.nick)}</span>
+          <span class="friend-name">${escapeHTML(friend.nick)}</span>
         </a>
-      \`).join('');
+      `).join('');
     } catch (error) {
       friendsBox.textContent = 'Could not load friends: ' + error.message;
     }
@@ -389,9 +387,10 @@ const pages = {
     host.innerHTML = '<div class="box"><h1>Friends</h1>Loading...</div>';
 
     try {
-      const requests = await run(        db.from('friend_requests')
+      const requests = await run(
+        db.from('friend_requests')
           .select('*')
-          .or(\`sender_id.eq.\${me.id},receiver_id.eq.\${me.id}\`)
+          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
           .order('created_at',{ascending:false})
       );
 
@@ -411,9 +410,10 @@ const pages = {
       const sent = requests.filter(r => r.sender_id === me.id && r.status === 'pending');
       const accepted = requests.filter(r => r.status === 'accepted');
 
-      const rows = (items, renderItem) =>        items.map(renderItem).join('') || '<p style="color:#888">Nothing here.</p>';
+      const rows = (items, renderItem) =>
+        items.map(renderItem).join('') || '<p style="color:#888">Nothing here.</p>';
 
-      host.innerHTML = \`
+      host.innerHTML = `
         <div class="box">
           <h1>Friends</h1>
           <form id="add-friend" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -425,32 +425,32 @@ const pages = {
 
         <div class="box">
           <h2>Incoming Requests</h2>
-          \${rows(incoming,r => \`
-            <p><b>\${getNick(r.sender_id)}</b>
-              <button data-act="accept" data-id="\${r.id}">Accept</button>
-              <button data-act="reject" data-id="\${r.id}">Reject</button>
+          ${rows(incoming,r => `
+            <p><b>${getNick(r.sender_id)}</b>
+              <button data-act="accept" data-id="${r.id}">Accept</button>
+              <button data-act="reject" data-id="${r.id}">Reject</button>
             </p>
-          \`)}
+          `)}
         </div>
 
         <div class="box">
           <h2>Your Friends</h2>
-          \${rows(accepted,r => {
+          ${rows(accepted,r => {
             const id = r.sender_id === me.id ? r.receiver_id : r.sender_id;
             const person = people.find(p => p.id === id);
-            return \`<p><b><a href="#profile/\${encodeURIComponent(person?.nick || '')}">\${getNick(id)}</a></b></p>\`;
+            return `<p><b><a href="#profile/${encodeURIComponent(person?.nick || '')}">${getNick(id)}</a></b></p>`;
           })}
         </div>
 
         <div class="box">
           <h2>Sent Requests</h2>
-          \${rows(sent,r => \`
-            <p><b>\${getNick(r.receiver_id)}</b>
-              <button data-act="cancel" data-id="\${r.id}">Cancel</button>
+          ${rows(sent,r => `
+            <p><b>${getNick(r.receiver_id)}</b>
+              <button data-act="cancel" data-id="${r.id}">Cancel</button>
             </p>
-          \`)}
+          `)}
         </div>
-      \`;
+      `;
 
       async function act(action,id) {
         const errorBox = host.querySelector('#friend-error');
@@ -460,15 +460,13 @@ const pages = {
             const nick = id.toLowerCase();
             const other = await run(
               db.from('profiles').select('id').eq('nick',nick).maybeSingle()
-            );
-
-            if (!other) throw new Error('Player not found.');
+            );            if (!other) throw new Error('Player not found.');
             if (other.id === me.id) throw new Error('You cannot add yourself.');
 
             const existing = await run(
               db.from('friend_requests')
                 .select('id,status')
-                .or(\`and(sender_id.eq.\${me.id},receiver_id.eq.\${other.id}),and(sender_id.eq.\${other.id},receiver_id.eq.\${me.id})\`)
+                .or(`and(sender_id.eq.${me.id},receiver_id.eq.${other.id}),and(sender_id.eq.${other.id},receiver_id.eq.${me.id})`)
             );
 
             if (existing.length) throw new Error('Request or friendship already exists.');
@@ -514,7 +512,7 @@ const pages = {
       });
 
     } catch(error) {
-      host.innerHTML = \`<div class="box"><h1>Friends</h1><p>\${escapeHTML(error.message)}</p></div>\`;
+      host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(error.message)}</p></div>`;
     }
   }
 };
@@ -537,7 +535,7 @@ async function profilePage(nick) {
     const relationRows = await run(
       db.from('friend_requests')
         .select('*')
-        .or(\`and(sender_id.eq.\${me.id},receiver_id.eq.\${profile.id}),and(sender_id.eq.\${profile.id},receiver_id.eq.\${me.id})\`)
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${me.id})`)
     );
 
     const relation = relationRows[0];
@@ -546,7 +544,7 @@ async function profilePage(nick) {
       db.from('friend_requests')
         .select('sender_id,receiver_id')
         .eq('status','accepted')
-        .or(\`sender_id.eq.\${profile.id},receiver_id.eq.\${profile.id}\`)
+        .or(`sender_id.eq.${profile.id},receiver_id.eq.${profile.id}`)
     );
 
     const friendIds = profileRequests.map(r =>
@@ -561,18 +559,18 @@ async function profilePage(nick) {
       ? new Date(profile.birthday + 'T00:00:00').toLocaleDateString()
       : 'Not specified';
 
-    host.innerHTML = \`
+    host.innerHTML = `
       <div class="classic-profile">
         <div class="profile-banner">
           <div class="profile-avatar">
-            \${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
+            ${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
           </div>
 
           <div class="profile-heading">
-            <h1>\${escapeHTML(profile.nick)}</h1>
+            <h1>${escapeHTML(profile.nick)}</h1>
             <p class="profile-status"><span class="offline-dot"></span> Offline</p>
             <div class="profile-actions">
-              \${isMe
+              ${isMe
                 ? '<span class="profile-self">This is your profile</span>'
                 : relation?.status === 'accepted'
                   ? '<span class="profile-self">Friends</span>'
@@ -584,33 +582,33 @@ async function profilePage(nick) {
         </div>
 
         <nav class="profile-tabs">
-          <a class="active" href="#profile/\${encodeURIComponent(profile.nick)}">Profile</a>
-          <a href="#profile/\${encodeURIComponent(profile.nick)}">Creations</a>
-          <a href="#profile/\${encodeURIComponent(profile.nick)}">Statistics</a>
+          <a class="active" href="#profile/${encodeURIComponent(profile.nick)}">Profile</a>
+          <a href="#profile/${encodeURIComponent(profile.nick)}">Creations</a>
+          <a href="#profile/${encodeURIComponent(profile.nick)}">Statistics</a>
         </nav>
 
         <section class="profile-panel">
           <h2>About</h2>
           <div class="profile-about">
-            Welcome to \${escapeHTML(profile.nick)}'s profile!
+            Welcome to ${escapeHTML(profile.nick)}'s profile!
           </div>
         </section>
 
         <section class="profile-panel">
           <h2>Statistics</h2>
           <div class="profile-stat-grid">
-            <div><b>\${friendIds.length}</b><span>Friends</span></div>
-            <div><b>\${escapeHTML(joined)}</b><span>Join Date</span></div>
-            <div><b>\${escapeHTML(birthday)}</b><span>Birthday</span></div>
+            <div><b>${friendIds.length}</b><span>Friends</span></div>
+            <div><b>${escapeHTML(joined)}</b><span>Join Date</span></div>
+            <div><b>${escapeHTML(birthday)}</b><span>Birthday</span></div>
           </div>
         </section>
 
         <section class="profile-panel">
-          <h2>Friends (\${friendIds.length})</h2>
+          <h2>Friends (${friendIds.length})</h2>
           <div class="profile-friends" id="profile-friends">Loading friends...</div>
         </section>
       </div>
-    \`;
+    `;
 
     const friendsBox = host.querySelector('#profile-friends');
 
@@ -623,14 +621,14 @@ async function profilePage(nick) {
           .in('id',friendIds)
       );
 
-      friendsBox.innerHTML = people.map(person => \`
-        <a class="profile-friend" href="#profile/\${encodeURIComponent(person.nick)}">
+      friendsBox.innerHTML = people.map(person => `
+        <a class="profile-friend" href="#profile/${encodeURIComponent(person.nick)}">
           <div class="profile-friend-avatar">
-            \${avatar({head:person.head,torso:person.torso,legs:person.legs})}
+            ${avatar({head:person.head,torso:person.torso,legs:person.legs})}
           </div>
-          <b>\${escapeHTML(person.nick)}</b>
+          <b>${escapeHTML(person.nick)}</b>
         </a>
-      \`).join('');
+      `).join('');
     }
 
     const addButton = host.querySelector('#profile-add-friend');
@@ -656,13 +654,13 @@ async function profilePage(nick) {
     }
 
   } catch(error) {
-    host.innerHTML = \`
+    host.innerHTML = `
       <div class="box">
         <h1>Player not found</h1>
-        <p>\${escapeHTML(error.message)}</p>
+        <p>${escapeHTML(error.message)}</p>
         <a href="#home">Return Home</a>
       </div>
-    \`;
+    `;
   }
 }
 
@@ -711,20 +709,20 @@ function login() {
   ];
 
   const monthOptions = months.map((month,index) =>
-    \`<option value="\${String(index+1).padStart(2,'0')}">\${month}</option>\`
+    `<option value="${String(index+1).padStart(2,'0')}">${month}</option>`
   ).join('');
 
   const dayOptions = Array.from({length:31},(_,index) =>
-    \`<option value="\${String(index+1).padStart(2,'0')}">\${index+1}</option>\`
+    `<option value="${String(index+1).padStart(2,'0')}">${index+1}</option>`
   ).join('');
 
   const currentYear = new Date().getFullYear();
   const yearOptions = Array.from(
     {length:currentYear-1920+1},
     (_,index) => currentYear-index
-  ).map(year => \`<option value="\${year}">\${year}</option>\`).join('');
+  ).map(year => `<option value="${year}">${year}</option>`).join('');
 
-  app.innerHTML = \`
+  app.innerHTML = `
     <section class="landing">
       <div class="landing-visual">
         <div class="landing-copy">
@@ -752,9 +750,9 @@ function login() {
           <fieldset class="birthday-fields">
             <legend>Birthday</legend>
             <div class="birthday-selects">
-              <select name="month" required><option value="">Month</option>\${monthOptions}</select>
-              <select name="day" required><option value="">Day</option>\${dayOptions}</select>
-              <select name="year" required><option value="">Year</option>\${yearOptions}</select>
+              <select name="month" required><option value="">Month</option>${monthOptions}</select>
+              <select name="day" required><option value="">Day</option>${dayOptions}</select>
+              <select name="year" required><option value="">Year</option>${yearOptions}</select>
             </div>
           </fieldset>
 
@@ -778,7 +776,7 @@ function login() {
         <p class="signup-login-note">Already have an account? Log in from the blue bar above.</p>
       </section>
     </section>
-  \`;
+  `;
 
   const form = document.querySelector('#signup-form');
   const errorBox = document.querySelector('#signup-error');
@@ -824,7 +822,7 @@ function login() {
         return;
       }
 
-      const birthdayValue = \`\${year}-\${String(month).padStart(2,'0')}-\${String(day).padStart(2,'0')}\`;
+      const birthdayValue = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 
       await run(
         db.from('profiles')
@@ -858,10 +856,10 @@ async function render() {
   if (topLogin) topLogin.hidden = true;
 
   if (userBox) {
-    userBox.innerHTML = \`
-      <b>\${escapeHTML(me.nick)}</b>
+    userBox.innerHTML = `
+      <b>${escapeHTML(me.nick)}</b>
       <button type="button" id="logout-button">Log Out</button>
-    \`;
+    `;
 
     userBox.querySelector('#logout-button').onclick = async () => {
       const { error } = await db.auth.signOut();
