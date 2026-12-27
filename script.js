@@ -77,78 +77,72 @@ const avatar = colors => `
 `;
 
 function authenticatedShell() {
-  app.innerHTML = `
-    <div class="site-layout" style="
-      display:grid;
-      grid-template-columns:190px minmax(0,1fr) 160px;
-      gap:16px;
-      width:min(1250px,96%);
-      margin:18px auto;
-      align-items:start;
-    ">
-      <aside style="background:#f7f7f7;border:1px solid #ccc;padding:12px">
-        <div style="font-size:12px;color:#888;font-weight:bold;padding:5px 8px 12px;border-bottom:1px solid #ddd">
-          MENU
-        </div>
+  app.innerHTML =
+    '<button id="sidebar-toggle" type="button" aria-label="Open side menu" aria-expanded="false" style="position:fixed;top:68px;left:14px;z-index:1003;width:42px;height:40px;border:1px solid #aaa;border-radius:2px;background:#fff;color:#333;font-size:25px;line-height:1;box-shadow:0 1px 4px #0002">☰</button>' +
+    '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:rgba(0,0,0,.35);z-index:1000"></div>' +
+    '<aside id="classic-sidebar" aria-label="Side menu" style="position:fixed;top:58px;bottom:0;left:0;z-index:1001;width:285px;max-width:85vw;overflow-y:auto;padding:16px;background:#f7f7f7;border-right:1px solid #bbb;box-shadow:3px 0 12px #0002;transform:translateX(-105%);transition:transform .2s ease">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 13px;border-bottom:1px solid #ddd">' +
+        '<b style="font-size:13px;color:#777;letter-spacing:.5px">BLOXURA MENU</b>' +
+        '<button id="sidebar-close" type="button" aria-label="Close side menu" style="border:1px solid #bbb;background:#fff;color:#555;font-size:20px;width:30px;height:30px">×</button>' +
+      '</div>' +
+      '<nav style="display:grid;gap:4px;margin:12px 0 20px">' +
+        '<a href="#home" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">⌂ &nbsp; Home</a>' +
+        '<a href="#games" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">▣ &nbsp; Games</a>' +
+        '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">♟ &nbsp; Avatar</a>' +
+        '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">♧ &nbsp; Friends</a>' +
+      '</nav>' +
+      '<section style="margin-bottom:14px;background:#fff;border:1px solid #ccc">' +
+        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">Quick Navigation</div>' +
+        '<div style="display:grid;gap:9px;padding:11px;font-size:13px">' +
+          '<a href="#friends">My Friends</a>' +
+          '<a href="#avatar">Edit Avatar</a>' +
+          '<a href="#games">Browse Games</a>' +
+        '</div>' +
+      '</section>' +
+      '<section style="background:#fff;border:1px solid #ccc">' +
+        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
+        '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Welcome to the Bloxura community. Explore games, meet other players and customize your avatar.<p style="margin:10px 0 0;color:#888;font-size:10px">Bloxura Classic</p></div>' +
+      '</section>' +
+    '</aside>' +
+    '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;width:min(1250px,96%);margin:18px auto;align-items:start;padding-left:52px">' +
+      '<section id="page-content" style="min-width:0"></section>' +
+      '<aside style="display:grid;gap:12px">' +
+        '<div style="background:#fff;border:1px solid #ccc;padding:8px;text-align:center"><small style="color:#999">ADVERTISEMENT</small><div style="min-height:230px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;font-size:13px;margin-top:8px">Your ad here</div></div>' +
+        '<div style="background:#fff;border:1px solid #ccc;padding:10px;text-align:center"><small style="color:#999">ADVERTISEMENT</small><div style="min-height:130px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;margin-top:8px;font-size:12px">Ad space</div></div>' +
+      '</aside>' +
+    '</div>';
 
-        <nav style="display:grid;gap:4px;margin-top:10px">
-          ${[
-            ['home','⌂','Home'],
-            ['games','▣','Games'],
-            ['avatar','♟','Avatar'],
-            ['friends','♧','Friends']
-          ].map(([url, icon, label]) => `
-            <a href="#${url}" style="
-              display:block;
-              padding:11px 9px;
-              background:${location.hash === '#' + url ? '#dceef8' : 'transparent'};
-              color:#444;
-              font-size:14px;
-              font-weight:bold;
-              border:1px solid ${location.hash === '#' + url ? '#b5d7e9' : 'transparent'};
-            ">${icon} &nbsp; ${label}</a>
-          `).join('')}
-        </nav>
+  const toggle = app.querySelector('#sidebar-toggle');
+  const drawer = app.querySelector('#classic-sidebar');
+  const backdrop = app.querySelector('#sidebar-backdrop');
+  const close = () => {
+    drawer.style.transform = 'translateX(-105%)';
+    backdrop.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+  toggle.onclick = () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+    if (isOpen) close();
+    else {
+      drawer.style.transform = 'translateX(0)';
+      backdrop.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+  };
+  app.querySelector('#sidebar-close').onclick = close;
+  backdrop.onclick = close;
+  drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', close));
+  document.onkeydown = event => {
+    if (event.key === 'Escape') close();
+  };
 
-        <div style="margin-top:22px;padding:10px 8px;border-top:1px solid #ddd;color:#888;font-size:11px">
-          BLOXURA CLASSIC
-        </div>
-      </aside>
-
-      <section id="page-content" style="min-width:0"></section>
-
-      <aside style="display:grid;gap:12px">
-        <div style="background:#fff;border:1px solid #ccc;padding:8px;text-align:center">
-          <small style="color:#999">ADVERTISEMENT</small>
-          <div style="min-height:230px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;font-size:13px;margin-top:8px">
-            Your ad here
-          </div>
-        </div>
-        <div style="background:#fff;border:1px solid #ccc;padding:10px;text-align:center">
-          <small style="color:#999">ADVERTISEMENT</small>
-          <div style="min-height:130px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;margin-top:8px;font-size:12px">
-            Ad space
-          </div>
-        </div>
-      </aside>
-    </div>
-
-    <style>
-      @media(max-width:850px) {
-        .site-layout { grid-template-columns:155px minmax(0,1fr) !important; }
-        .site-layout > aside:last-child { display:none !important; }
-      }
-      @media(max-width:560px) {
-        .site-layout { grid-template-columns:1fr !important; }
-        .site-layout > aside:first-child nav { grid-template-columns:repeat(4,1fr) !important; }
-        .site-layout > aside:first-child nav a {
-          text-align:center;
-          padding:9px 3px !important;
-          font-size:12px !important;
-        }
-      }
-    </style>
-  `;
+  let responsive = document.querySelector('#bloxura-shell-responsive');
+  if (!responsive) {
+    responsive = document.createElement('style');
+    responsive.id = 'bloxura-shell-responsive';
+    responsive.textContent = '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>aside{display:none!important}#sidebar-toggle{top:66px!important;left:10px!important}}';
+    document.head.appendChild(responsive);
+  }
 }
 
 const pages = {
@@ -166,7 +160,7 @@ const pages = {
         .classic-home .home-titlebar h1 { margin:0;color:#333;font-size:25px;font-weight:400; }
         .classic-home .home-titlebar span { color:#888;font-size:11px; }
         .classic-home .home-columns {
-          display:grid;grid-template-columns:minmax(0,1fr) 215px;
+          display:grid;grid-template-columns:minmax(0,1fr);
           gap:14px;align-items:start;
         }
         .classic-home .home-main,.classic-home .home-side { min-width:0; }
@@ -343,24 +337,6 @@ const pages = {
             </section>
           </main>
 
-          <aside class="home-side">
-            <section class="side-card">
-              <div class="side-title">Quick Navigation</div>
-              <div class="side-content side-links">
-                <a href="#friends">My Friends</a>
-                <a href="#avatar">Edit Avatar</a>
-                <a href="#games">Browse Games</a>
-              </div>
-            </section>
-
-            <section class="side-card">
-              <div class="side-title">What's New</div>
-              <div class="side-content">
-                Welcome to the Bloxura community. Explore games, meet other players and customize your avatar.
-                <p class="side-note">Bloxura Classic</p>
-              </div>
-            </section>
-          </aside>
         </div>
       </div>
     `;
@@ -372,7 +348,7 @@ const pages = {
         db.from('friend_requests')
           .select('sender_id,receiver_id')
           .eq('status','accepted')
-          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+          .or(\`sender_id.eq.\${me.id},receiver_id.eq.\${me.id}\`)
       );
 
       const ids = requests.map(request =>
@@ -380,11 +356,11 @@ const pages = {
       );
 
       if (!ids.length) {
-        friendsBox.innerHTML = `
+        friendsBox.innerHTML = \`
           <span class="empty-friends">
             You don't have any friends yet. <a href="#friends">Find friends</a>
           </span>
-        `;
+        \`;
         return;
       }
 
@@ -394,14 +370,14 @@ const pages = {
           .in('id',ids)
       );
 
-      friendsBox.innerHTML = friends.map(friend => `
-        <a class="friend-card" href="#profile/${encodeURIComponent(friend.nick)}">
+      friendsBox.innerHTML = friends.map(friend => \`
+        <a class="friend-card" href="#profile/\${encodeURIComponent(friend.nick)}">
           <div class="friend-circle">
-            ${avatar({head:friend.head,torso:friend.torso,legs:friend.legs})}
+            \${avatar({head:friend.head,torso:friend.torso,legs:friend.legs})}
           </div>
-          <span class="friend-name">${escapeHTML(friend.nick)}</span>
+          <span class="friend-name">\${escapeHTML(friend.nick)}</span>
         </a>
-      `).join('');
+      \`).join('');
     } catch (error) {
       friendsBox.textContent = 'Could not load friends: ' + error.message;
     }
@@ -411,10 +387,9 @@ const pages = {
     host.innerHTML = '<div class="box"><h1>Friends</h1>Loading...</div>';
 
     try {
-      const requests = await run(
-        db.from('friend_requests')
+      const requests = await run(        db.from('friend_requests')
           .select('*')
-          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+          .or(\`sender_id.eq.\${me.id},receiver_id.eq.\${me.id}\`)
           .order('created_at',{ascending:false})
       );
 
@@ -436,7 +411,7 @@ const pages = {
 
       const rows = (items, renderItem) =>        items.map(renderItem).join('') || '<p style="color:#888">Nothing here.</p>';
 
-      host.innerHTML = `
+      host.innerHTML = \`
         <div class="box">
           <h1>Friends</h1>
           <form id="add-friend" style="display:flex;gap:8px;flex-wrap:wrap">
@@ -448,32 +423,32 @@ const pages = {
 
         <div class="box">
           <h2>Incoming Requests</h2>
-          ${rows(incoming,r => `
-            <p><b>${getNick(r.sender_id)}</b>
-              <button data-act="accept" data-id="${r.id}">Accept</button>
-              <button data-act="reject" data-id="${r.id}">Reject</button>
+          \${rows(incoming,r => \`
+            <p><b>\${getNick(r.sender_id)}</b>
+              <button data-act="accept" data-id="\${r.id}">Accept</button>
+              <button data-act="reject" data-id="\${r.id}">Reject</button>
             </p>
-          `)}
+          \`)}
         </div>
 
         <div class="box">
           <h2>Your Friends</h2>
-          ${rows(accepted,r => {
+          \${rows(accepted,r => {
             const id = r.sender_id === me.id ? r.receiver_id : r.sender_id;
             const person = people.find(p => p.id === id);
-            return `<p><b><a href="#profile/${encodeURIComponent(person?.nick || '')}">${getNick(id)}</a></b></p>`;
+            return \`<p><b><a href="#profile/\${encodeURIComponent(person?.nick || '')}">\${getNick(id)}</a></b></p>\`;
           })}
         </div>
 
         <div class="box">
           <h2>Sent Requests</h2>
-          ${rows(sent,r => `
-            <p><b>${getNick(r.receiver_id)}</b>
-              <button data-act="cancel" data-id="${r.id}">Cancel</button>
+          \${rows(sent,r => \`
+            <p><b>\${getNick(r.receiver_id)}</b>
+              <button data-act="cancel" data-id="\${r.id}">Cancel</button>
             </p>
-          `)}
+          \`)}
         </div>
-      `;
+      \`;
 
       async function act(action,id) {
         const errorBox = host.querySelector('#friend-error');
@@ -491,7 +466,7 @@ const pages = {
             const existing = await run(
               db.from('friend_requests')
                 .select('id,status')
-                .or(`and(sender_id.eq.${me.id},receiver_id.eq.${other.id}),and(sender_id.eq.${other.id},receiver_id.eq.${me.id})`)
+                .or(\`and(sender_id.eq.\${me.id},receiver_id.eq.\${other.id}),and(sender_id.eq.\${other.id},receiver_id.eq.\${me.id})\`)
             );
 
             if (existing.length) throw new Error('Request or friendship already exists.');
@@ -537,7 +512,7 @@ const pages = {
       });
 
     } catch(error) {
-      host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(error.message)}</p></div>`;
+      host.innerHTML = \`<div class="box"><h1>Friends</h1><p>\${escapeHTML(error.message)}</p></div>\`;
     }
   }
 };
@@ -560,7 +535,7 @@ async function profilePage(nick) {
     const relationRows = await run(
       db.from('friend_requests')
         .select('*')
-        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${me.id})`)
+        .or(\`and(sender_id.eq.\${me.id},receiver_id.eq.\${profile.id}),and(sender_id.eq.\${profile.id},receiver_id.eq.\${me.id})\`)
     );
 
     const relation = relationRows[0];
@@ -569,7 +544,7 @@ async function profilePage(nick) {
       db.from('friend_requests')
         .select('sender_id,receiver_id')
         .eq('status','accepted')
-        .or(`sender_id.eq.${profile.id},receiver_id.eq.${profile.id}`)
+        .or(\`sender_id.eq.\${profile.id},receiver_id.eq.\${profile.id}\`)
     );
 
     const friendIds = profileRequests.map(r =>
@@ -584,18 +559,18 @@ async function profilePage(nick) {
       ? new Date(profile.birthday + 'T00:00:00').toLocaleDateString()
       : 'Not specified';
 
-    host.innerHTML = `
+    host.innerHTML = \`
       <div class="classic-profile">
         <div class="profile-banner">
           <div class="profile-avatar">
-            ${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
+            \${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
           </div>
 
           <div class="profile-heading">
-            <h1>${escapeHTML(profile.nick)}</h1>
+            <h1>\${escapeHTML(profile.nick)}</h1>
             <p class="profile-status"><span class="offline-dot"></span> Offline</p>
             <div class="profile-actions">
-              ${isMe
+              \${isMe
                 ? '<span class="profile-self">This is your profile</span>'
                 : relation?.status === 'accepted'
                   ? '<span class="profile-self">Friends</span>'
@@ -607,33 +582,33 @@ async function profilePage(nick) {
         </div>
 
         <nav class="profile-tabs">
-          <a class="active" href="#profile/${encodeURIComponent(profile.nick)}">Profile</a>
-          <a href="#profile/${encodeURIComponent(profile.nick)}">Creations</a>
-          <a href="#profile/${encodeURIComponent(profile.nick)}">Statistics</a>
+          <a class="active" href="#profile/\${encodeURIComponent(profile.nick)}">Profile</a>
+          <a href="#profile/\${encodeURIComponent(profile.nick)}">Creations</a>
+          <a href="#profile/\${encodeURIComponent(profile.nick)}">Statistics</a>
         </nav>
 
         <section class="profile-panel">
           <h2>About</h2>
           <div class="profile-about">
-            Welcome to ${escapeHTML(profile.nick)}'s profile!
+            Welcome to \${escapeHTML(profile.nick)}'s profile!
           </div>
         </section>
 
         <section class="profile-panel">
           <h2>Statistics</h2>
           <div class="profile-stat-grid">
-            <div><b>${friendIds.length}</b><span>Friends</span></div>
-            <div><b>${escapeHTML(joined)}</b><span>Join Date</span></div>
-            <div><b>${escapeHTML(birthday)}</b><span>Birthday</span></div>
+            <div><b>\${friendIds.length}</b><span>Friends</span></div>
+            <div><b>\${escapeHTML(joined)}</b><span>Join Date</span></div>
+            <div><b>\${escapeHTML(birthday)}</b><span>Birthday</span></div>
           </div>
         </section>
 
         <section class="profile-panel">
-          <h2>Friends (${friendIds.length})</h2>
+          <h2>Friends (\${friendIds.length})</h2>
           <div class="profile-friends" id="profile-friends">Loading friends...</div>
         </section>
       </div>
-    `;
+    \`;
 
     const friendsBox = host.querySelector('#profile-friends');
 
@@ -646,14 +621,14 @@ async function profilePage(nick) {
           .in('id',friendIds)
       );
 
-      friendsBox.innerHTML = people.map(person => `
-        <a class="profile-friend" href="#profile/${encodeURIComponent(person.nick)}">
+      friendsBox.innerHTML = people.map(person => \`
+        <a class="profile-friend" href="#profile/\${encodeURIComponent(person.nick)}">
           <div class="profile-friend-avatar">
-            ${avatar({head:person.head,torso:person.torso,legs:person.legs})}
+            \${avatar({head:person.head,torso:person.torso,legs:person.legs})}
           </div>
-          <b>${escapeHTML(person.nick)}</b>
+          <b>\${escapeHTML(person.nick)}</b>
         </a>
-      `).join('');
+      \`).join('');
     }
 
     const addButton = host.querySelector('#profile-add-friend');
@@ -679,13 +654,13 @@ async function profilePage(nick) {
     }
 
   } catch(error) {
-    host.innerHTML = `
+    host.innerHTML = \`
       <div class="box">
         <h1>Player not found</h1>
-        <p>${escapeHTML(error.message)}</p>
+        <p>\${escapeHTML(error.message)}</p>
         <a href="#home">Return Home</a>
       </div>
-    `;
+    \`;
   }
 }
 
@@ -734,20 +709,20 @@ function login() {
   ];
 
   const monthOptions = months.map((month,index) =>
-    `<option value="${String(index+1).padStart(2,'0')}">${month}</option>`
+    \`<option value="\${String(index+1).padStart(2,'0')}">\${month}</option>\`
   ).join('');
 
   const dayOptions = Array.from({length:31},(_,index) =>
-    `<option value="${String(index+1).padStart(2,'0')}">${index+1}</option>`
+    \`<option value="\${String(index+1).padStart(2,'0')}">\${index+1}</option>\`
   ).join('');
 
   const currentYear = new Date().getFullYear();
   const yearOptions = Array.from(
     {length:currentYear-1920+1},
     (_,index) => currentYear-index
-  ).map(year => `<option value="${year}">${year}</option>`).join('');
+  ).map(year => \`<option value="\${year}">\${year}</option>\`).join('');
 
-  app.innerHTML = `
+  app.innerHTML = \`
     <section class="landing">
       <div class="landing-visual">
         <div class="landing-copy">
@@ -775,9 +750,9 @@ function login() {
           <fieldset class="birthday-fields">
             <legend>Birthday</legend>
             <div class="birthday-selects">
-              <select name="month" required><option value="">Month</option>${monthOptions}</select>
-              <select name="day" required><option value="">Day</option>${dayOptions}</select>
-              <select name="year" required><option value="">Year</option>${yearOptions}</select>
+              <select name="month" required><option value="">Month</option>\${monthOptions}</select>
+              <select name="day" required><option value="">Day</option>\${dayOptions}</select>
+              <select name="year" required><option value="">Year</option>\${yearOptions}</select>
             </div>
           </fieldset>
 
@@ -801,7 +776,7 @@ function login() {
         <p class="signup-login-note">Already have an account? Log in from the blue bar above.</p>
       </section>
     </section>
-  `;
+  \`;
 
   const form = document.querySelector('#signup-form');
   const errorBox = document.querySelector('#signup-error');
@@ -847,7 +822,7 @@ function login() {
         return;
       }
 
-      const birthdayValue = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      const birthdayValue = \`\${year}-\${String(month).padStart(2,'0')}-\${String(day).padStart(2,'0')}\`;
 
       await run(
         db.from('profiles')
@@ -881,10 +856,10 @@ async function render() {
   if (topLogin) topLogin.hidden = true;
 
   if (userBox) {
-    userBox.innerHTML = `
-      <b>${escapeHTML(me.nick)}</b>
+    userBox.innerHTML = \`
+      <b>\${escapeHTML(me.nick)}</b>
       <button type="button" id="logout-button">Log Out</button>
-    `;
+    \`;
 
     userBox.querySelector('#logout-button').onclick = async () => {
       const { error } = await db.auth.signOut();
