@@ -124,7 +124,7 @@ function authenticatedShell() {
           border-top:1px solid #ddd;
           color:#888;
           font-size:11px;
-        ">BETTER18 CLASSIC</div>
+        ">BLOXURA CLASSIC</div>
       </aside>
 
       <section id="page-content" style="min-width:0"></section>
@@ -804,7 +804,7 @@ function login() {
     <section class="landing">
       <div class="landing-visual">
         <div class="landing-copy">
-          <h1>BETTER18</h1>
+          <h1>BLOXURA</h1>
           <p>You Make the Game</p>
         </div>
       </div>
