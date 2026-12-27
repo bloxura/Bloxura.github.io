@@ -883,7 +883,6 @@ async function render() {
   if (userBox) {
     userBox.innerHTML = `
       <b>${escapeHTML(me.nick)}</b>
-      <a href="#profile/${encodeURIComponent(me.nick)}">My Profile</a>
       <button type="button" id="logout-button">Log Out</button>
     `;
 
