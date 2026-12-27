@@ -209,7 +209,7 @@ const pages = {
         .classic-home .welcome {
           display:flex;
           align-items:center;
-          justify-content:space-between;
+          justify-content:flex-start;
           gap:16px;
           padding:18px 22px;
           background:#fff;
@@ -410,7 +410,7 @@ const pages = {
     ${avatar(me.colors)}
   </div>
   <div>
-    <h1>Welcome back, ${escapeHTML(me.nick)}!</h1>
+    <h1>hello, ${escapeHTML(me.nick)}!</h1>
   </div>
 </div>
 
