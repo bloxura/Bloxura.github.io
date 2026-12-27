@@ -54,6 +54,21 @@
   Bloxura is an independent fan project and is not affiliated with Roblox Corporation.
 </footer>
 
+  <script>
+window.addEventListener('error', e => {
+  document.querySelector('#app').innerHTML =
+    '<pre style="color:red;padding:20px;white-space:pre-wrap">' +
+    'JS ERROR: ' + e.message + '\n' +
+    e.filename + ':' + e.lineno +
+    '</pre>';
+});
+window.addEventListener('unhandledrejection', e => {
+  document.querySelector('#app').innerHTML =
+    '<pre style="color:red;padding:20px">PROMISE ERROR: ' +
+    (e.reason?.message || e.reason) + '</pre>';
+});
+  </script>
+  
 <script src="script.js?v=11"></script>
 
 </body>
