@@ -406,14 +406,13 @@ const pages = {
 
       <div class="classic-home">
         <div class="welcome">
-          <div>
-            <h1>Welcome back, ${escapeHTML(me.nick)}!</h1>
-            <p>What would you like to play today?</p>
-          </div>
-          <div class="welcome-avatar">
-            ${avatar(me.colors)}
-          </div>
-        </div>
+  <div class="welcome-avatar">
+    ${avatar(me.colors)}
+  </div>
+  <div>
+    <h1>Welcome back, ${escapeHTML(me.nick)}!</h1>
+  </div>
+</div>
 
         <section class="classic-section">
           <div class="section-title">
