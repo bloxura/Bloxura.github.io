@@ -886,10 +886,12 @@ function login() {
       }
 
       const { data, error } = await db.auth.signUp({
-        email: toAuthEmail(nick),
-        password
-      });
-      if (error) throw new Error(error.message);
+  email: toAuthEmail(nick),
+  password,
+  options: {
+    data: { nick }
+  }
+});
 
       if (!data.session) {
         form.reset();
