@@ -355,12 +355,14 @@ const pages = {
         request.sender_id === me.id ? request.receiver_id : request.sender_id
       );
 
-      if (!ids.length) {
-        friendsBox.innerHTML = \`
-          <span class="empty-friends">
-            You don't have any friends yet. <a href="#friends">Find friends</a>
-          </span>
-        \`;
+  if (!ids.length) {
+  friendsBox.innerHTML = `
+    <span class="empty-friends">
+      You don't have any friends yet. <a href="#friends">Find friends</a>
+    </span>
+  `;
+  return;
+  }
         return;
       }
 
