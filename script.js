@@ -86,19 +86,11 @@ function authenticatedShell() {
         '<button id="sidebar-close" type="button" aria-label="Close side menu" style="border:1px solid #bbb;background:#fff;color:#555;font-size:20px;width:30px;height:30px">×</button>' +
       '</div>' +
       '<nav style="display:grid;gap:4px;margin:12px 0 20px">' +
-        '<a href="#home" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">⌂ &nbsp; Home</a>' +
-        '<a href="#games" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">▣ &nbsp; Games</a>' +
-        '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">♟ &nbsp; Avatar</a>' +
-        '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff">♧ &nbsp; Friends</a>' +
+        '<a href="#home" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Home</a>' +
+        '<a href="#games" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Games</a>' +
+        '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Avatar</a>' +
+        '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
       '</nav>' +
-      '<section style="margin-bottom:14px;background:#fff;border:1px solid #ccc">' +
-        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">Quick Navigation</div>' +
-        '<div style="display:grid;gap:9px;padding:11px;font-size:13px">' +
-          '<a href="#friends">My Friends</a>' +
-          '<a href="#avatar">Edit Avatar</a>' +
-          '<a href="#games">Browse Games</a>' +
-        '</div>' +
-      '</section>' +
       '<section style="background:#fff;border:1px solid #ccc">' +
         '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
         '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Welcome to the Bloxura community. Explore games, meet other players and customize your avatar.<p style="margin:10px 0 0;color:#888;font-size:10px">Bloxura Classic</p></div>' +
