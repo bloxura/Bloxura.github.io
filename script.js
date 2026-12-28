@@ -292,7 +292,6 @@ const pages = {
               <a href="#profile/${encodeURIComponent(me.nick)}" class="welcome-avatar">${avatar(me.colors)}</a>
               <div>
                 <h2>Hello, ${escapeHTML(me.nick)}!</h2>
-                <p>What are you up to today?</p>
               </div>
             </div>
 
