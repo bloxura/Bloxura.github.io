@@ -1,10 +1,9 @@
-
 const app = document.querySelector('#app');
 const userBox = document.querySelector('#user');
 const topLogin = document.querySelector('#top-login');
 
 const SUPABASE_URL = 'https://caintdyewpyvarjtumzf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_pgiyhRwCTbboJpBYfpRZpg_bDA6cpHQ';
+const SUPABASE_KEY = 'sb_publishable_pgiyhRwCTTboJpBYfpRZpg_bDA6cpHQ';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const games = [
@@ -18,20 +17,18 @@ const games = [
 
 let me = null;
 let authReady = false;
-
 const pageHost = () => document.querySelector('#page-content') || app;
 
 async function run(query) {
-  const { data, error } = await query;
+  const {data,error} = await query;
   if (error) throw new Error(error.message);
   return data;
 }
 
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;',
-    '"': '&quot;', "'": '&#39;'
-  })[char]);
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
 }
 
 function toAuthEmail(nick) {
@@ -43,29 +40,18 @@ async function loadMe(session = null) {
     const result = await run(db.auth.getSession());
     session = result.session;
   }
-
-  if (!session) {
-    me = null;
-    return;
-  }
+  if (!session) { me = null; return; }
 
   const profile = await run(
-    db.from('profiles')
-      .select('*')
-      .eq('id', session.user.id)
-      .single()
+    db.from('profiles').select('*').eq('id',session.user.id).single()
   );
 
   me = {
-    id: profile.id,
-    nick: profile.nick,
-    colors: {
-      head: profile.head,
-      torso: profile.torso,
-      legs: profile.legs
-    },
-    birthday: profile.birthday || null,
-    gender: profile.gender || null
+    id:profile.id,
+    nick:profile.nick,
+    colors:{head:profile.head,torso:profile.torso,legs:profile.legs},
+    birthday:profile.birthday || null,
+    gender:profile.gender || null
   };
 }
 
@@ -79,48 +65,31 @@ const avatar = colors => `
 
 function authenticatedShell() {
   app.innerHTML =
-    '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:rgba(0,0,0,.35);z-index:1000"></div>' +
-    '<aside id="classic-sidebar" aria-label="Side menu" style="position:fixed;top:58px;bottom:0;left:0;z-index:1001;width:285px;max-width:85vw;overflow-y:auto;padding:16px;background:#f7f7f7;border-right:1px solid #bbb;box-shadow:3px 0 12px #0002;transform:translateX(-105%);transition:transform .2s ease">' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 13px;border-bottom:1px solid #ddd">' +
-        '<b style="font-size:13px;color:#777;letter-spacing:.5px">BLOXURA MENU</b>' +
-        '<button id="sidebar-close" type="button" aria-label="Close side menu" style="border:1px solid #bbb;background:#fff;color:#555;font-size:20px;width:30px;height:30px">×</button>' +
-      '</div>' +
+    '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:#0006;z-index:1000"></div>' +
+    '<aside id="classic-sidebar" style="position:fixed;top:58px;bottom:0;left:0;z-index:1001;width:285px;max-width:85vw;overflow-y:auto;padding:16px;background:#f7f7f7;border-right:1px solid #bbb;box-shadow:3px 0 12px #0002;transform:translateX(-105%);transition:transform .2s ease">' +
+      '<div style="display:flex;justify-content:space-between;padding-bottom:13px;border-bottom:1px solid #ddd"><b style="font-size:13px;color:#777">BLOXURA MENU</b><button id="sidebar-close">×</button></div>' +
       '<nav style="display:grid;gap:4px;margin:12px 0 20px">' +
-        '<a href="#home" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Home</a>' +
-        '<a href="#games" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Games</a>' +
-        '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Avatar</a>' +
-        '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
+        '<a href="#home" class="drawer-link">Home</a><a href="#games" class="drawer-link">Games</a><a href="#avatar" class="drawer-link">Avatar</a><a href="#friends" class="drawer-link">Friends</a>' +
       '</nav>' +
-      '<a href="#news" style="display:block;text-decoration:none;background:#fff;border:1px solid #ccc;color:inherit">' +
-        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
-        '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Read the latest Bloxura updates and announcements.<p style="margin:10px 0 0;color:#0876b5;font-size:11px;font-weight:bold">Read more »</p></div>' +
-      '</a>' +
+      '<a href="#news" style="display:block;background:#fff;border:1px solid #ccc;color:inherit"><div style="padding:9px;background:#eee;border-bottom:1px solid #ddd;font-weight:bold">What\\'s New</div><div style="padding:11px;color:#666;font-size:12px">Read the latest Bloxura updates and announcements.<p style="color:#0876b5;font-weight:bold">Read more »</p></div></a>' +
     '</aside>' +
-    '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;width:min(1250px,96%);margin:18px auto;align-items:start;padding-left:52px">' +
+    '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;width:min(1400px,97%);margin:16px auto;align-items:start">' +
       '<section id="page-content" style="min-width:0"></section>' +
-      '<aside class="ad-column">' +
-        '<div class="ad-panel">' +
-          '<small class="ad-label">ADVERTISEMENT</small>' +
-          '<div class="ad-space">Your ad here</div>' +
-        '</div>' +
-      '</aside>' +
+      '<aside class="ad-column"><div class="ad-panel"><small class="ad-label">ADVERTISEMENT</small><div class="ad-space">Your ad here</div></div></aside>' +
     '</div>';
 
-  document.querySelectorAll('.topbar #sidebar-toggle').forEach(button => button.remove());
+  document.querySelectorAll('.topbar #sidebar-toggle').forEach(b => b.remove());
 
   const toggle = document.createElement('button');
   toggle.id = 'sidebar-toggle';
   toggle.type = 'button';
-  toggle.setAttribute('aria-label', 'Open side menu');
-  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-label','Open side menu');
+  toggle.setAttribute('aria-expanded','false');
   toggle.textContent = '☰';
 
   const topbar = document.querySelector('.topbar');
   const brand = topbar?.querySelector('.brand');
-
-  if (topbar && brand) {
-    topbar.insertBefore(toggle, brand);
-  }
+  if (topbar && brand) topbar.insertBefore(toggle,brand);
 
   const drawer = app.querySelector('#classic-sidebar');
   const backdrop = app.querySelector('#sidebar-backdrop');
@@ -128,40 +97,29 @@ function authenticatedShell() {
   const close = () => {
     drawer.style.transform = 'translateX(-105%)';
     backdrop.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-expanded','false');
   };
 
   toggle.onclick = () => {
-    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-
-    if (isOpen) {
-      close();
-    } else {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    if (open) close();
+    else {
       drawer.style.transform = 'translateX(0)';
       backdrop.hidden = false;
-      toggle.setAttribute('aria-expanded', 'true');
+      toggle.setAttribute('aria-expanded','true');
     }
   };
 
   app.querySelector('#sidebar-close').onclick = close;
   backdrop.onclick = close;
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click',close));
+  document.onkeydown = e => { if (e.key === 'Escape') close(); };
 
-  drawer.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', close);
-  });
-
-  document.onkeydown = event => {
-    if (event.key === 'Escape') close();
-  };
-
-  let responsive = document.querySelector('#bloxura-shell-responsive');
-
-  if (!responsive) {
-    responsive = document.createElement('style');
-    responsive.id = 'bloxura-shell-responsive';
-    responsive.textContent =
-      '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>.ad-column{display:block!important}.ad-panel{min-height:150px!important}.ad-space{min-height:120px!important}}';
-    document.head.appendChild(responsive);
+  if (!document.querySelector('#bloxura-shell-responsive')) {
+    const style = document.createElement('style');
+    style.id = 'bloxura-shell-responsive';
+    style.textContent = '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;width:96%!important}.site-layout>.ad-column{display:block!important}.ad-panel{min-height:150px!important}.ad-space{min-height:120px!important}}';
+    document.head.appendChild(style);
   }
 }
 
@@ -172,112 +130,58 @@ const pages = {
 
     try {
       const requests = await run(
-        db.from('friend_requests')
-          .select('sender_id,receiver_id')
-          .eq('status', 'accepted')
+        db.from('friend_requests').select('sender_id,receiver_id')
+          .eq('status','accepted')
           .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
       );
-
-      const ids = requests.map(r =>
+      const ids = [...new Set(requests.map(r =>
         r.sender_id === me.id ? r.receiver_id : r.sender_id
-      );
+      ))];
 
       if (ids.length) {
         friendProfiles = await run(
-          db.from('profiles')
-            .select('id,nick,head,torso,legs')
-            .in('id', ids)
+          db.from('profiles').select('id,nick,head,torso,legs').in('id',ids)
         );
       }
-    } catch (error) {
-      console.error('Could not load friends:', error);
+    } catch (e) {
+      console.error('Could not load friends:',e);
     }
 
     host.innerHTML = `
       <style>
-        .classic-home { font-family:Arial,sans-serif;color:#444; }
-        .classic-home * { box-sizing:border-box; }
-
-        .home-heading {
-          display:flex;align-items:center;
-          border-bottom:1px solid #ccc;
-          padding-bottom:10px;margin-bottom:14px;
-        }
-        .home-heading h1 {
-          margin:0;font-size:25px;font-weight:400;
-        }
-
-        .home-welcome {
-          display:flex;gap:14px;align-items:center;
-          background:#fff;border:1px solid #ccc;
-          padding:12px;margin-bottom:14px;
-        }
-        .home-welcome .avatar {
-          width:58px;height:76px;flex-shrink:0;
-          position:relative;overflow:hidden;
-        }
-        .home-welcome h2 {
-          margin:0 0 6px;font-size:20px;font-weight:400;
-        }
-        .home-welcome a {
-          color:#0876b5;text-decoration:none;font-size:12px;
-        }
-
-        .home-friends {
-          background:#fff;border:1px solid #ccc;
-          margin-bottom:14px;
-        }
-        .home-panel-title {
-          background:#eee;border-bottom:1px solid #ccc;
-          padding:9px 10px;font-size:14px;font-weight:bold;
-        }
-        .home-panel-body { padding:11px;font-size:12px; }
-        .home-friend-list {
-          display:flex;flex-wrap:wrap;gap:12px;
-        }
-        .home-friend {
-          width:65px;text-align:center;
-          text-decoration:none;color:#0876b5;
-          font-size:11px;overflow:hidden;
-        }
-        .home-friend .avatar {
-          width:42px;height:55px;margin:0 auto 5px;
-          position:relative;overflow:hidden;
-        }
-        .home-friend span {
-          display:block;overflow:hidden;
-          text-overflow:ellipsis;white-space:nowrap;
-        }
-
-        .home-panel {
-          background:#fff;border:1px solid #ccc;
-          margin-bottom:12px;
-        }
-        .home-panel a { color:#0876b5;text-decoration:none; }
-        .home-panel a:hover { text-decoration:underline; }
-        .home-muted { color:#888;line-height:1.5; }
-
-        .home-games {
-          display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-          gap:10px;
-        }
-        .home-game-art {
-          height:95px;display:grid;place-items:center;
-          background:var(--game-color);color:white;
-          border:1px solid #bbb;font-size:30px;font-weight:bold;
-        }
-        .home-game b { display:block;font-size:12px;margin:6px 0; }
-        .home-game small { color:#888;font-size:10px; }
-
-        @media(max-width:560px) {
-          .home-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
-        }
+        .classic-home{font-family:Arial,Helvetica,sans-serif;color:#393939}
+        .classic-home *{box-sizing:border-box}
+        .home-title{font-size:25px;font-weight:400;margin:0 0 16px;padding-bottom:10px;border-bottom:1px solid #ccc}
+        .home-welcome{display:flex;align-items:center;gap:15px;min-height:112px;padding:10px 16px;margin-bottom:14px;background:#fff;border:1px solid #c9c9c9}
+        .home-welcome .avatar{position:relative;flex:0 0 76px;width:76px;height:92px;margin:0;overflow:hidden}
+        .home-welcome .avatar .head{top:0;width:34px;height:34px;border:1px solid #999}
+        .home-welcome .avatar .torso{top:37px;width:43px;height:31px;border:1px solid #999}
+        .home-welcome .avatar .legs{top:71px;width:43px;height:20px;border:1px solid #999}
+        .home-welcome h2{margin:0 0 5px;font-size:21px;font-weight:400}
+        .classic-home a{color:#0876b5;text-decoration:none}
+        .classic-home a:hover{text-decoration:underline}
+        .home-section{margin-bottom:14px;background:#fff;border:1px solid #c9c9c9}
+        .home-section-head{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:#eee;border-bottom:1px solid #ccc}
+        .home-section-head h2{margin:0;font-size:15px;color:#444}
+        .home-section-head a{font-size:11px}
+        .home-section-body{padding:12px}
+        .home-friend-row{display:flex;gap:12px;overflow-x:auto;padding:2px 0 7px}
+        .home-friend{flex:0 0 72px;width:72px;text-align:center;font-size:11px;overflow:hidden}
+        .home-friend .avatar{position:relative;width:48px;height:65px;margin:0 auto 5px;overflow:hidden}
+        .home-friend .avatar .head{top:0;width:24px;height:24px;border:1px solid #999}
+        .home-friend .avatar .torso{top:26px;width:31px;height:23px;border:1px solid #999}
+        .home-friend .avatar .legs{top:50px;width:31px;height:14px;border:1px solid #999}
+        .home-friend span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .home-empty,.home-muted{color:#888;font-size:12px}
+        .home-game-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+        .home-game-art{height:105px;display:grid;place-items:center;background:var(--game-color);border:1px solid #bbb;color:#fff;font-size:35px;font-weight:bold}
+        .home-game-name{display:block;margin:6px 0 3px;font-size:12px;font-weight:bold}
+        .home-game-meta{color:#888;font-size:10px}
+        @media(max-width:560px){.home-game-row{grid-template-columns:repeat(2,minmax(0,1fr))}.home-game-art{height:90px}}
       </style>
 
       <div class="classic-home">
-        <div class="home-heading">
-          <h1>Home</h1>
-        </div>
+        <h1 class="home-title">Home</h1>
 
         <section class="home-welcome">
           ${avatar(me.colors)}
@@ -287,64 +191,46 @@ const pages = {
           </div>
         </section>
 
-        <section class="home-friends">
-          <div class="home-panel-title">
-            Friends (${friendProfiles.length})
-          </div>
-          <div class="home-panel-body">
-            ${
-              friendProfiles.length
-                ? `<div class="home-friend-list">
-                    ${friendProfiles.map(person => `
-                      <a class="home-friend"
-                        href="#profile/${encodeURIComponent(person.nick)}">
-                        ${avatar({
-                          head:person.head,
-                          torso:person.torso,
-                          legs:person.legs
-                        })}
-                        <span>${escapeHTML(person.nick)}</span>
-                      </a>
-                    `).join('')}
-                  </div>`
-                : '<p class="home-muted">You have no friends yet.</p>'
-            }
-            <p style="margin:12px 0 0">
-              <a href="#friends">See All Friends »</a>
-            </p>
+        <section class="home-section">
+          <div class="home-section-head"><h2>Friends (${friendProfiles.length})</h2><a href="#friends">See All »</a></div>
+          <div class="home-section-body">
+            ${friendProfiles.length ? `<div class="home-friend-row">
+              ${friendProfiles.map(p => `<a class="home-friend" href="#profile/${encodeURIComponent(p.nick)}">
+                ${avatar({head:p.head,torso:p.torso,legs:p.legs})}
+                <span>${escapeHTML(p.nick)}</span>
+              </a>`).join('')}
+            </div>` : '<p class="home-empty">You have no friends yet. Add friends to see them here!</p>'}
           </div>
         </section>
 
-        <section class="home-panel">
-          <div class="home-panel-title">My Feed</div>
-          <div class="home-panel-body home-muted">
-            Your activity feed will appear here.
-          </div>
+        <section class="home-section">
+          <div class="home-section-head"><h2>My Recent</h2><a href="#games">See All »</a></div>
+          <div class="home-section-body"><div class="home-game-row">
+            ${games.slice(0,3).map(([name,color]) => `<article>
+              <a href="#games"><div class="home-game-art" style="--game-color:${color}">${escapeHTML(name[0])}</div><span class="home-game-name">${escapeHTML(name)}</span></a>
+              <span class="home-game-meta">Community experience</span>
+            </article>`).join('')}
+          </div></div>
         </section>
 
-        <section class="home-panel">
-          <div class="home-panel-title">Games</div>
-          <div class="home-panel-body">
-            <div class="home-games">
-              ${games.map(([name,color]) => `
-                <article class="home-game">
-                  <div class="home-game-art" style="--game-color:${color}">
-                    ${escapeHTML(name.charAt(0))}
-                  </div>
-                  <b><a href="#games">${escapeHTML(name)}</a></b>
-                  <small>Community experience</small>
-                </article>
-              `).join('')}
-            </div>
-          </div>
+        <section class="home-section">
+          <div class="home-section-head"><h2>My Favorites</h2><a href="#games">See All »</a></div>
+          <div class="home-section-body"><div class="home-game-row">
+            ${games.slice(3,6).map(([name,color]) => `<article>
+              <a href="#games"><div class="home-game-art" style="--game-color:${color}">${escapeHTML(name[0])}</div><span class="home-game-name">${escapeHTML(name)}</span></a>
+              <span class="home-game-meta">Community experience</span>
+            </article>`).join('')}
+          </div></div>
+        </section>
+
+        <section class="home-section">
+          <div class="home-section-head"><h2>My Feed</h2></div>
+          <div class="home-section-body home-muted">Your activity feed will appear here.</div>
         </section>
       </div>
     `;
-  },
-
-  async news() {
+  },  async news() {
     const host = pageHost();
-
     host.innerHTML = `
       <div class="box">
         <h1>What's New</h1>
@@ -354,8 +240,7 @@ const pages = {
         <p>Our classic-inspired Home page is getting a new look.</p>
         <p class="muted">Bloxura Team</p>
         <a href="#home">« Back to Home</a>
-      </div>
-    `;
+      </div>`;
   },
 
   async friends() {
@@ -364,30 +249,26 @@ const pages = {
 
     try {
       const requests = await run(
-        db.from('friend_requests')
-          .select('*')
+        db.from('friend_requests').select('*')
           .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
-          .order('created_at', {ascending:false})
+          .order('created_at',{ascending:false})
       );
 
-      const ids = [...new Set(requests.flatMap(request => [
-        request.sender_id, request.receiver_id
-      ]))].filter(id => id !== me.id);
+      const ids = [...new Set(requests.flatMap(r => [r.sender_id,r.receiver_id]))]
+        .filter(id => id !== me.id);
 
-      const people = ids.length ? await run(
-        db.from('profiles').select('id,nick').in('id', ids)
-      ) : [];
+      const people = ids.length
+        ? await run(db.from('profiles').select('id,nick').in('id',ids))
+        : [];
 
       const getNick = id => escapeHTML(
-        people.find(person => person.id === id)?.nick || 'Unknown player'
+        people.find(p => p.id === id)?.nick || 'Unknown player'
       );
 
       const incoming = requests.filter(r => r.receiver_id === me.id && r.status === 'pending');
       const sent = requests.filter(r => r.sender_id === me.id && r.status === 'pending');
       const accepted = requests.filter(r => r.status === 'accepted');
-
-      const rows = (items, renderItem) =>
-        items.map(renderItem).join('') || '<p style="color:#888">Nothing here.</p>';
+      const rows = (items,fn) => items.map(fn).join('') || '<p style="color:#888">Nothing here.</p>';
 
       host.innerHTML = `
         <div class="box">
@@ -398,55 +279,38 @@ const pages = {
           </form>
           <p id="friend-error" style="color:#b33"></p>
         </div>
-
-        <div class="box">
-          <h2>Incoming Requests</h2>
-          ${rows(incoming,r => `
-            <p><b>${getNick(r.sender_id)}</b>
-              <button data-act="accept" data-id="${r.id}">Accept</button>
-              <button data-act="reject" data-id="${r.id}">Reject</button>
-            </p>
-          `)}
+        <div class="box"><h2>Incoming Requests</h2>
+          ${rows(incoming,r => `<p><b>${getNick(r.sender_id)}</b>
+            <button data-act="accept" data-id="${r.id}">Accept</button>
+            <button data-act="reject" data-id="${r.id}">Reject</button></p>`)}
         </div>
-
-        <div class="box">
-          <h2>Your Friends</h2>
+        <div class="box"><h2>Your Friends</h2>
           ${rows(accepted,r => {
             const id = r.sender_id === me.id ? r.receiver_id : r.sender_id;
             const person = people.find(p => p.id === id);
             return `<p><b><a href="#profile/${encodeURIComponent(person?.nick || '')}">${getNick(id)}</a></b></p>`;
           })}
         </div>
-
-        <div class="box">
-          <h2>Sent Requests</h2>
-          ${rows(sent,r => `
-            <p><b>${getNick(r.receiver_id)}</b>
-              <button data-act="cancel" data-id="${r.id}">Cancel</button>
-            </p>
-          `)}
-        </div>
-      `;
+        <div class="box"><h2>Sent Requests</h2>
+          ${rows(sent,r => `<p><b>${getNick(r.receiver_id)}</b>
+            <button data-act="cancel" data-id="${r.id}">Cancel</button></p>`)}
+        </div>`;
 
       async function act(action,id) {
         const errorBox = host.querySelector('#friend-error');
-
         try {
           if (action === 'send') {
             const nick = id.toLowerCase();
             const other = await run(
               db.from('profiles').select('id').eq('nick',nick).maybeSingle()
             );
-
             if (!other) throw new Error('Player not found.');
             if (other.id === me.id) throw new Error('You cannot add yourself.');
 
             const existing = await run(
-              db.from('friend_requests')
-                .select('id,status')
+              db.from('friend_requests').select('id,status')
                 .or(`and(sender_id.eq.${me.id},receiver_id.eq.${other.id}),and(sender_id.eq.${other.id},receiver_id.eq.${me.id})`)
             );
-
             if (existing.length) throw new Error('Request or friendship already exists.');
 
             await run(db.from('friend_requests').insert({
@@ -458,42 +322,35 @@ const pages = {
             await run(
               db.from('friend_requests')
                 .update({status:action === 'accept' ? 'accepted' : 'rejected'})
-                .eq('id',id)
-                .eq('receiver_id',me.id)
-                .eq('status','pending')
+                .eq('id',id).eq('receiver_id',me.id).eq('status','pending')
             );
           }
 
           if (action === 'cancel') {
             await run(
-              db.from('friend_requests')
-                .delete()
-                .eq('id',id)
-                .eq('sender_id',me.id)
-                .eq('status','pending')
+              db.from('friend_requests').delete()
+                .eq('id',id).eq('sender_id',me.id).eq('status','pending')
             );
           }
-
           await pages.friends();
-        } catch(error) {
-          errorBox.textContent = error.message;
+        } catch(e) {
+          errorBox.textContent = e.message;
         }
       }
 
-      host.querySelector('#add-friend').onsubmit = event => {
-        event.preventDefault();
-        act('send',event.target.nick.value.trim());
+      host.querySelector('#add-friend').onsubmit = e => {
+        e.preventDefault();
+        act('send',e.target.nick.value.trim());
       };
-
       host.querySelectorAll('[data-act]').forEach(button => {
         button.onclick = () => act(button.dataset.act,button.dataset.id);
       });
-
-    } catch(error) {
-      host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(error.message)}</p></div>`;
+    } catch(e) {
+      host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(e.message)}</p></div>`;
     }
   }
 };
+
 /* PROFILE PAGE */
 
 async function profilePage(nick) {
@@ -504,22 +361,17 @@ async function profilePage(nick) {
     const profile = await run(
       db.from('profiles').select('*').eq('nick',nick).maybeSingle()
     );
-
     if (!profile) throw new Error('Player not found.');
 
     const isMe = profile.id === me.id;
-
     const relationRows = await run(
-      db.from('friend_requests')
-        .select('*')
+      db.from('friend_requests').select('*')
         .or(`and(sender_id.eq.${me.id},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${me.id})`)
     );
-
     const relation = relationRows[0];
 
     const profileRequests = await run(
-      db.from('friend_requests')
-        .select('sender_id,receiver_id')
+      db.from('friend_requests').select('sender_id,receiver_id')
         .eq('status','accepted')
         .or(`sender_id.eq.${profile.id},receiver_id.eq.${profile.id}`)
     );
@@ -529,9 +381,7 @@ async function profilePage(nick) {
     );
 
     const joined = profile.created_at
-      ? new Date(profile.created_at).toLocaleDateString()
-      : 'Unknown';
-
+      ? new Date(profile.created_at).toLocaleDateString() : 'Unknown';
     const birthday = profile.birthday
       ? new Date(profile.birthday + 'T00:00:00').toLocaleDateString()
       : 'Not specified';
@@ -539,38 +389,29 @@ async function profilePage(nick) {
     host.innerHTML = `
       <div class="classic-profile">
         <div class="profile-banner">
-          <div class="profile-avatar">
-            ${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
-          </div>
-
+          <div class="profile-avatar">${avatar({
+            head:profile.head,torso:profile.torso,legs:profile.legs
+          })}</div>
           <div class="profile-heading">
             <h1>${escapeHTML(profile.nick)}</h1>
             <p class="profile-status"><span class="offline-dot"></span> Offline</p>
             <div class="profile-actions">
-              ${isMe
-                ? '<span class="profile-self">This is your profile</span>'
-                : relation?.status === 'accepted'
-                  ? '<span class="profile-self">Friends</span>'
-                  : relation?.status === 'pending'
-                    ? '<span class="profile-self">Request pending</span>'
-                    : '<button id="profile-add-friend">Add Friend</button>'}
+              ${isMe ? '<span class="profile-self">This is your profile</span>'
+                : relation?.status === 'accepted' ? '<span class="profile-self">Friends</span>'
+                : relation?.status === 'pending' ? '<span class="profile-self">Request pending</span>'
+                : '<button id="profile-add-friend">Add Friend</button>'}
             </div>
           </div>
         </div>
-
         <nav class="profile-tabs">
           <a class="active" href="#profile/${encodeURIComponent(profile.nick)}">Profile</a>
           <a href="#profile/${encodeURIComponent(profile.nick)}">Creations</a>
           <a href="#profile/${encodeURIComponent(profile.nick)}">Statistics</a>
         </nav>
-
         <section class="profile-panel">
           <h2>About</h2>
-          <div class="profile-about">
-            Welcome to ${escapeHTML(profile.nick)}'s profile!
-          </div>
+          <div class="profile-about">Welcome to ${escapeHTML(profile.nick)}'s profile!</div>
         </section>
-
         <section class="profile-panel">
           <h2>Statistics</h2>
           <div class="profile-stat-grid">
@@ -579,76 +420,56 @@ async function profilePage(nick) {
             <div><b>${escapeHTML(birthday)}</b><span>Birthday</span></div>
           </div>
         </section>
-
         <section class="profile-panel">
           <h2>Friends (${friendIds.length})</h2>
           <div class="profile-friends" id="profile-friends">Loading friends...</div>
         </section>
-      </div>
-    `;
+      </div>`;
 
     const friendsBox = host.querySelector('#profile-friends');
-
     if (!friendIds.length) {
       friendsBox.innerHTML = '<p class="profile-empty">No friends yet.</p>';
     } else {
       const people = await run(
-        db.from('profiles')
-          .select('id,nick,head,torso,legs')
-          .in('id',friendIds)
+        db.from('profiles').select('id,nick,head,torso,legs').in('id',friendIds)
       );
-
       friendsBox.innerHTML = people.map(person => `
         <a class="profile-friend" href="#profile/${encodeURIComponent(person.nick)}">
-          <div class="profile-friend-avatar">
-            ${avatar({head:person.head,torso:person.torso,legs:person.legs})}
-          </div>
+          <div class="profile-friend-avatar">${avatar({
+            head:person.head,torso:person.torso,legs:person.legs
+          })}</div>
           <b>${escapeHTML(person.nick)}</b>
-        </a>
-      `).join('');
+        </a>`).join('');
     }
 
     const addButton = host.querySelector('#profile-add-friend');
-
     if (addButton) {
       addButton.onclick = async () => {
         addButton.disabled = true;
         addButton.textContent = 'Sending...';
-
         try {
           await run(db.from('friend_requests').insert({
-            sender_id:me.id,
-            receiver_id:profile.id,
-            status:'pending'
+            sender_id:me.id,receiver_id:profile.id,status:'pending'
           }));
-
           addButton.textContent = 'Request Sent';
-        } catch(error) {
-          addButton.textContent = error.message;
+        } catch(e) {
+          addButton.textContent = e.message;
           addButton.disabled = false;
         }
       };
     }
-
-  } catch(error) {
-    host.innerHTML = `
-      <div class="box">
-        <h1>Player not found</h1>
-        <p>${escapeHTML(error.message)}</p>
-        <a href="#home">Return Home</a>
-      </div>
-    `;
+  } catch(e) {
+    host.innerHTML = `<div class="box"><h1>Player not found</h1>
+      <p>${escapeHTML(e.message)}</p><a href="#home">Return Home</a></div>`;
   }
 }
 
 function bindTopLogin() {
   if (!topLogin) return;
-
   topLogin.hidden = !!me;
 
   topLogin.onsubmit = async event => {
     event.preventDefault();
-
     const errorBox = document.querySelector('#top-login-error');
     const button = topLogin.querySelector('button');
     errorBox.textContent = '';
@@ -659,20 +480,16 @@ function bindTopLogin() {
 
     try {
       if (!/^[a-z0-9_]{3,20}$/.test(nick)) throw new Error('Invalid username.');
-
       await run(db.auth.signInWithPassword({
         email:toAuthEmail(nick),password
       }));
-
       await loadMe();
       if (!me) throw new Error('Profile not found.');
-
       location.hash = 'home';
       await render();
-    } catch(error) {
-      errorBox.textContent = error.message === 'Invalid login credentials'
-        ? 'Wrong username or password.'
-        : error.message;
+    } catch(e) {
+      errorBox.textContent = e.message === 'Invalid login credentials'
+        ? 'Wrong username or password.' : e.message;
     } finally {
       button.disabled = false;
     }
@@ -684,76 +501,47 @@ function login() {
     'January','February','March','April','May','June',
     'July','August','September','October','November','December'
   ];
-
-  const monthOptions = months.map((month,index) =>
-    `<option value="${String(index+1).padStart(2,'0')}">${month}</option>`
+  const monthOptions = months.map((m,i) =>
+    `<option value="${String(i+1).padStart(2,'0')}">${m}</option>`
   ).join('');
-
-  const dayOptions = Array.from({length:31},(_,index) =>
-    `<option value="${String(index+1).padStart(2,'0')}">${index+1}</option>`
+  const dayOptions = Array.from({length:31},(_,i) =>
+    `<option value="${String(i+1).padStart(2,'0')}">${i+1}</option>`
   ).join('');
-
   const currentYear = new Date().getFullYear();
   const yearOptions = Array.from(
-    {length:currentYear-1920+1},
-    (_,index) => currentYear-index
-  ).map(year => `<option value="${year}">${year}</option>`).join('');
+    {length:currentYear-1920+1},(_,i) => currentYear-i
+  ).map(y => `<option value="${y}">${y}</option>`).join('');
 
   app.innerHTML = `
     <section class="landing">
       <div class="landing-visual">
-        <div class="landing-copy">
-          <h1>BLOXURA</h1>
-          <p>You Make the Game</p>
-        </div>
+        <div class="landing-copy"><h1>BLOXURA</h1><p>You Make the Game</p></div>
       </div>
-
       <section class="signup-card">
         <h2>SIGN UP AND START HAVING FUN!</h2>
         <form id="signup-form">
-          <label>Username
-            <input name="nick" minlength="3" maxlength="20"
-              pattern="[A-Za-z0-9_]{3,20}" placeholder="Choose a username" required>
-          </label>
-          <label>Password
-            <input name="pass" type="password" minlength="6"
-              placeholder="Create a password" required>
-          </label>
-          <label>Confirm Password
-            <input name="confirm" type="password" minlength="6"
-              placeholder="Confirm your password" required>
-          </label>
-
-          <fieldset class="birthday-fields">
-            <legend>Birthday</legend>
+          <label>Username<input name="nick" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" placeholder="Choose a username" required></label>
+          <label>Password<input name="pass" type="password" minlength="6" placeholder="Create a password" required></label>
+          <label>Confirm Password<input name="confirm" type="password" minlength="6" placeholder="Confirm your password" required></label>
+          <fieldset class="birthday-fields"><legend>Birthday</legend>
             <div class="birthday-selects">
               <select name="month" required><option value="">Month</option>${monthOptions}</select>
               <select name="day" required><option value="">Day</option>${dayOptions}</select>
               <select name="year" required><option value="">Year</option>${yearOptions}</select>
             </div>
           </fieldset>
-
-          <fieldset class="gender-fields">
-            <legend>Gender</legend>
+          <fieldset class="gender-fields"><legend>Gender</legend>
             <div class="gender-options">
-              <label class="gender-option">
-                <input type="radio" name="gender" value="male">
-                <span>♂</span><span>Male</span>
-              </label>
-              <label class="gender-option">
-                <input type="radio" name="gender" value="female">
-                <span>♀</span><span>Female</span>
-              </label>
+              <label class="gender-option"><input type="radio" name="gender" value="male"><span>♂</span><span>Male</span></label>
+              <label class="gender-option"><input type="radio" name="gender" value="female"><span>♀</span><span>Female</span></label>
             </div>
           </fieldset>
-
           <button type="submit" id="signup-submit">Sign Up</button>
         </form>
         <p class="auth-error" id="signup-error" role="alert"></p>
         <p class="signup-login-note">Already have an account? Log in from the blue bar above.</p>
       </section>
-    </section>
-  `;
+    </section>`;
 
   const form = document.querySelector('#signup-form');
   const errorBox = document.querySelector('#signup-error');
@@ -777,20 +565,19 @@ function login() {
       if (password.length < 6) throw new Error('Password must contain at least 6 characters.');
       if (password !== confirmPassword) throw new Error('Passwords do not match.');
 
-      const birthday = new Date(year, month - 1, day);
+      const birthday = new Date(year,month-1,day);
       if (!month || !day || !year ||
           birthday.getFullYear() !== year ||
-          birthday.getMonth() !== month - 1 ||
+          birthday.getMonth() !== month-1 ||
           birthday.getDate() !== day) {
         throw new Error('Please enter a valid birthday.');
       }
 
-      const { data, error } = await db.auth.signUp({
+      const {data,error} = await db.auth.signUp({
         email:toAuthEmail(nick),
         password,
         options:{data:{nick}}
       });
-
       if (error) throw error;
 
       if (!data.session) {
@@ -800,19 +587,12 @@ function login() {
       }
 
       const birthdayValue = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-
-      await run(
-        db.from('profiles')
-          .update({birthday:birthdayValue,gender})
-          .eq('id',data.user.id)
-      );
-
+      await run(db.from('profiles').update({birthday:birthdayValue,gender}).eq('id',data.user.id));
       await loadMe(data.session);
       if (!me) throw new Error('Profile could not be loaded.');
       await render();
-
-    } catch(error) {
-      errorBox.textContent = error.message || 'Could not create account.';
+    } catch(e) {
+      errorBox.textContent = e.message || 'Could not create account.';
     } finally {
       button.disabled = false;
     }
@@ -835,15 +615,10 @@ async function render() {
   if (userBox) {
     userBox.innerHTML = `
       <b>${escapeHTML(me.nick)}</b>
-      <button type="button" id="logout-button">Log Out</button>
-    `;
-
+      <button type="button" id="logout-button">Log Out</button>`;
     userBox.querySelector('#logout-button').onclick = async () => {
-      const { error } = await db.auth.signOut();
-      if (error) {
-        alert(error.message);
-        return;
-      }
+      const {error} = await db.auth.signOut();
+      if (error) { alert(error.message); return; }
       me = null;
       location.hash = '';
       await render();
@@ -853,15 +628,13 @@ async function render() {
   authenticatedShell();
 
   const route = (location.hash || '#home').slice(1);
-
   if (route.toLowerCase().startsWith('profile/')) {
-    const nick = decodeURIComponent(route.slice(8));
-    await profilePage(nick);
+    await profilePage(decodeURIComponent(route.slice(8)));
     return;
   }
 
-  const allowed = ['home','games','avatar','friends','news'];
   const page = route.toLowerCase();
+  const allowed = ['home','games','avatar','friends','news'];
 
   if (!allowed.includes(page)) {
     history.replaceState(null,'','#home');
@@ -880,8 +653,8 @@ async function render() {
 async function start() {
   try {
     await loadMe();
-  } catch(error) {
-    console.error('Bloxura startup:',error);
+  } catch(e) {
+    console.error('Bloxura startup:',e);
     me = null;
   } finally {
     authReady = true;
