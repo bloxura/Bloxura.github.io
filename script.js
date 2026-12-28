@@ -1,1 +1,496 @@
 
+const app = document.querySelector('#app');
+const userBox = document.querySelector('#user');
+const topLogin = document.querySelector('#top-login');
+
+const SUPABASE_URL = 'https://caintdyewpyvarjtumzf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_pgiyhRwCTbboJpBYfpRZpg_bDA6cpHQ';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const games = [
+  ['Natural Disaster Survival', '#6598bd'],
+  ['Work at a Pizza Place', '#d99b43'],
+  ['Speed Run', '#6c9d70'],
+  ['Build a Boat', '#4b9eb5'],
+  ['Tower of Hell', '#bd6868'],
+  ['Classic Obby', '#8d79ad']
+];
+
+let me = null;
+let authReady = false;
+
+const pageHost = () => document.querySelector('#page-content') || app;
+
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  })[char]);
+}
+
+function toAuthEmail(nick) {
+  return nick.toLowerCase() + '@accounts.better18.invalid';
+}
+
+async function loadMe(session = null) {
+  if (!session) {
+    const result = await run(db.auth.getSession());
+    session = result.session;
+  }
+
+  if (!session) {
+    me = null;
+    return;
+  }
+
+  const profile = await run(
+    db.from('profiles')
+      .select('*')
+      .eq('id', session.user.id)
+      .single()
+  );
+
+  me = {
+    id: profile.id,
+    nick: profile.nick,
+    colors: {
+      head: profile.head,
+      torso: profile.torso,
+      legs: profile.legs
+    },
+    birthday: profile.birthday || null,
+    gender: profile.gender || null
+  };
+}
+
+const avatar = colors => `
+  <div class="avatar">
+    <div class="head" style="background:${colors.head}"></div>
+    <div class="torso" style="background:${colors.torso}"></div>
+    <div class="legs" style="background:${colors.legs}"></div>
+  </div>
+`;
+
+function authenticatedShell() {
+  app.innerHTML =
+    '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:rgba(0,0,0,.35);z-index:1000"></div>' +
+    '<aside id="classic-sidebar" aria-label="Side menu" style="position:fixed;top:58px;bottom:0;left:0;z-index:1001;width:285px;max-width:85vw;overflow-y:auto;padding:16px;background:#f7f7f7;border-right:1px solid #bbb;box-shadow:3px 0 12px #0002;transform:translateX(-105%);transition:transform .2s ease">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 13px;border-bottom:1px solid #ddd">' +
+        '<b style="font-size:13px;color:#777;letter-spacing:.5px">BLOXURA MENU</b>' +
+        '<button id="sidebar-close" type="button" aria-label="Close side menu" style="border:1px solid #bbb;background:#fff;color:#555;font-size:20px;width:30px;height:30px">×</button>' +
+      '</div>' +
+      '<nav style="display:grid;gap:4px;margin:12px 0 20px">' +
+        '<a href="#home" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Home</a>' +
+        '<a href="#games" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Games</a>' +
+        '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Avatar</a>' +
+        '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
+      '</nav>' +
+      '<a href="#news" style="display:block;text-decoration:none;background:#fff;border:1px solid #ccc;color:inherit">' +
+        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
+        '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Read the latest Bloxura updates and announcements.<p style="margin:10px 0 0;color:#0876b5;font-size:11px;font-weight:bold">Read more »</p></div>' +
+      '</a>' +
+    '</aside>' +
+    '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;width:min(1250px,96%);margin:18px auto;align-items:start;padding-left:52px">' +
+      '<section id="page-content" style="min-width:0"></section>' +
+      '<aside class="ad-column">' +
+        '<div class="ad-panel">' +
+          '<small class="ad-label">ADVERTISEMENT</small>' +
+          '<div class="ad-space">Your ad here</div>' +
+        '</div>' +
+      '</aside>' +
+    '</div>';
+
+  document.querySelectorAll('.topbar #sidebar-toggle').forEach(button => button.remove());
+
+  const toggle = document.createElement('button');
+  toggle.id = 'sidebar-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Open side menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '☰';
+
+  const topbar = document.querySelector('.topbar');
+  const brand = topbar?.querySelector('.brand');
+
+  if (topbar && brand) {
+    topbar.insertBefore(toggle, brand);
+  }
+
+  const drawer = app.querySelector('#classic-sidebar');
+  const backdrop = app.querySelector('#sidebar-backdrop');
+
+  const close = () => {
+    drawer.style.transform = 'translateX(-105%)';
+    backdrop.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  };
+
+  toggle.onclick = () => {
+    const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+
+    if (isOpen) {
+      close();
+    } else {
+      drawer.style.transform = 'translateX(0)';
+      backdrop.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+  };
+
+  app.querySelector('#sidebar-close').onclick = close;
+  backdrop.onclick = close;
+
+  drawer.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', close);
+  });
+
+  document.onkeydown = event => {
+    if (event.key === 'Escape') close();
+  };
+
+  let responsive = document.querySelector('#bloxura-shell-responsive');
+
+  if (!responsive) {
+    responsive = document.createElement('style');
+    responsive.id = 'bloxura-shell-responsive';
+    responsive.textContent =
+      '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>.ad-column{display:block!important}.ad-panel{min-height:150px!important}.ad-space{min-height:120px!important}}';
+    document.head.appendChild(responsive);
+  }
+}
+
+const pages = {
+  async home() {
+    const host = pageHost();
+    let friendProfiles = [];
+
+    try {
+      const requests = await run(
+        db.from('friend_requests')
+          .select('sender_id,receiver_id')
+          .eq('status', 'accepted')
+          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+      );
+
+      const ids = requests.map(r =>
+        r.sender_id === me.id ? r.receiver_id : r.sender_id
+      );
+
+      if (ids.length) {
+        friendProfiles = await run(
+          db.from('profiles')
+            .select('id,nick,head,torso,legs')
+            .in('id', ids)
+        );
+      }
+    } catch (error) {
+      console.error('Could not load friends:', error);
+    }
+
+    host.innerHTML = `
+      <style>
+        .classic-home { font-family:Arial,sans-serif;color:#444; }
+        .classic-home * { box-sizing:border-box; }
+
+        .home-heading {
+          display:flex;align-items:center;
+          border-bottom:1px solid #ccc;
+          padding-bottom:10px;margin-bottom:14px;
+        }
+        .home-heading h1 {
+          margin:0;font-size:25px;font-weight:400;
+        }
+
+        .home-welcome {
+          display:flex;gap:14px;align-items:center;
+          background:#fff;border:1px solid #ccc;
+          padding:12px;margin-bottom:14px;
+        }
+        .home-welcome .avatar {
+          width:58px;height:76px;flex-shrink:0;
+          position:relative;overflow:hidden;
+        }
+        .home-welcome h2 {
+          margin:0 0 6px;font-size:20px;font-weight:400;
+        }
+        .home-welcome a {
+          color:#0876b5;text-decoration:none;font-size:12px;
+        }
+
+        .home-friends {
+          background:#fff;border:1px solid #ccc;
+          margin-bottom:14px;
+        }
+        .home-panel-title {
+          background:#eee;border-bottom:1px solid #ccc;
+          padding:9px 10px;font-size:14px;font-weight:bold;
+        }
+        .home-panel-body { padding:11px;font-size:12px; }
+        .home-friend-list {
+          display:flex;flex-wrap:wrap;gap:12px;
+        }
+        .home-friend {
+          width:65px;text-align:center;
+          text-decoration:none;color:#0876b5;
+          font-size:11px;overflow:hidden;
+        }
+        .home-friend .avatar {
+          width:42px;height:55px;margin:0 auto 5px;
+          position:relative;overflow:hidden;
+        }
+        .home-friend span {
+          display:block;overflow:hidden;
+          text-overflow:ellipsis;white-space:nowrap;
+        }
+
+        .home-panel {
+          background:#fff;border:1px solid #ccc;
+          margin-bottom:12px;
+        }
+        .home-panel a { color:#0876b5;text-decoration:none; }
+        .home-panel a:hover { text-decoration:underline; }
+        .home-muted { color:#888;line-height:1.5; }
+
+        .home-games {
+          display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+          gap:10px;
+        }
+        .home-game-art {
+          height:95px;display:grid;place-items:center;
+          background:var(--game-color);color:white;
+          border:1px solid #bbb;font-size:30px;font-weight:bold;
+        }
+        .home-game b { display:block;font-size:12px;margin:6px 0; }
+        .home-game small { color:#888;font-size:10px; }
+
+        @media(max-width:560px) {
+          .home-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        }
+      </style>
+
+      <div class="classic-home">
+        <div class="home-heading">
+          <h1>Home</h1>
+        </div>
+
+        <section class="home-welcome">
+          ${avatar(me.colors)}
+          <div>
+            <h2>Hello, ${escapeHTML(me.nick)}!</h2>
+            <a href="#profile/${encodeURIComponent(me.nick)}">View My Profile</a>
+          </div>
+        </section>
+
+        <section class="home-friends">
+          <div class="home-panel-title">
+            Friends (${friendProfiles.length})
+          </div>
+          <div class="home-panel-body">
+            ${
+              friendProfiles.length
+                ? `<div class="home-friend-list">
+                    ${friendProfiles.map(person => `
+                      <a class="home-friend"
+                        href="#profile/${encodeURIComponent(person.nick)}">
+                        ${avatar({
+                          head:person.head,
+                          torso:person.torso,
+                          legs:person.legs
+                        })}
+                        <span>${escapeHTML(person.nick)}</span>
+                      </a>
+                    `).join('')}
+                  </div>`
+                : '<p class="home-muted">You have no friends yet.</p>'
+            }
+            <p style="margin:12px 0 0">
+              <a href="#friends">See All Friends »</a>
+            </p>
+          </div>
+        </section>
+
+        <section class="home-panel">
+          <div class="home-panel-title">My Feed</div>
+          <div class="home-panel-body home-muted">
+            Your activity feed will appear here.
+          </div>
+        </section>
+
+        <section class="home-panel">
+          <div class="home-panel-title">Games</div>
+          <div class="home-panel-body">
+            <div class="home-games">
+              ${games.map(([name,color]) => `
+                <article class="home-game">
+                  <div class="home-game-art" style="--game-color:${color}">
+                    ${escapeHTML(name.charAt(0))}
+                  </div>
+                  <b><a href="#games">${escapeHTML(name)}</a></b>
+                  <small>Community experience</small>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
+  },
+
+  async news() {
+    const host = pageHost();
+
+    host.innerHTML = `
+      <div class="box">
+        <h1>What's New</h1>
+        <p>Welcome to Bloxura Classic!</p>
+        <hr>
+        <h2>Bloxura Home</h2>
+        <p>Our classic-inspired Home page is getting a new look.</p>
+        <p class="muted">Bloxura Team</p>
+        <a href="#home">« Back to Home</a>
+      </div>
+    `;
+  },
+
+  async friends() {
+    const host = pageHost();
+    host.innerHTML = '<div class="box"><h1>Friends</h1>Loading...</div>';
+
+    try {
+      const requests = await run(
+        db.from('friend_requests')
+          .select('*')
+          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
+          .order('created_at', {ascending:false})
+      );
+
+      const ids = [...new Set(requests.flatMap(request => [
+        request.sender_id, request.receiver_id
+      ]))].filter(id => id !== me.id);
+
+      const people = ids.length ? await run(
+        db.from('profiles').select('id,nick').in('id', ids)
+      ) : [];
+
+      const getNick = id => escapeHTML(
+        people.find(person => person.id === id)?.nick || 'Unknown player'
+      );
+
+      const incoming = requests.filter(r => r.receiver_id === me.id && r.status === 'pending');
+      const sent = requests.filter(r => r.sender_id === me.id && r.status === 'pending');
+      const accepted = requests.filter(r => r.status === 'accepted');
+
+      const rows = (items, renderItem) =>
+        items.map(renderItem).join('') || '<p style="color:#888">Nothing here.</p>';
+
+      host.innerHTML = `
+        <div class="box">
+          <h1>Friends</h1>
+          <form id="add-friend" style="display:flex;gap:8px;flex-wrap:wrap">
+            <input name="nick" placeholder="Player username" required>
+            <button type="submit">Add Friend</button>
+          </form>
+          <p id="friend-error" style="color:#b33"></p>
+        </div>
+
+        <div class="box">
+          <h2>Incoming Requests</h2>
+          ${rows(incoming,r => `
+            <p><b>${getNick(r.sender_id)}</b>
+              <button data-act="accept" data-id="${r.id}">Accept</button>
+              <button data-act="reject" data-id="${r.id}">Reject</button>
+            </p>
+          `)}
+        </div>
+
+        <div class="box">
+          <h2>Your Friends</h2>
+          ${rows(accepted,r => {
+            const id = r.sender_id === me.id ? r.receiver_id : r.sender_id;
+            const person = people.find(p => p.id === id);
+            return `<p><b><a href="#profile/${encodeURIComponent(person?.nick || '')}">${getNick(id)}</a></b></p>`;
+          })}
+        </div>
+
+        <div class="box">
+          <h2>Sent Requests</h2>
+          ${rows(sent,r => `
+            <p><b>${getNick(r.receiver_id)}</b>
+              <button data-act="cancel" data-id="${r.id}">Cancel</button>
+            </p>
+          `)}
+        </div>
+      `;
+
+      async function act(action,id) {
+        const errorBox = host.querySelector('#friend-error');
+
+        try {
+          if (action === 'send') {
+            const nick = id.toLowerCase();
+            const other = await run(
+              db.from('profiles').select('id').eq('nick',nick).maybeSingle()
+            );
+
+            if (!other) throw new Error('Player not found.');
+            if (other.id === me.id) throw new Error('You cannot add yourself.');
+
+            const existing = await run(
+              db.from('friend_requests')
+                .select('id,status')
+                .or(`and(sender_id.eq.${me.id},receiver_id.eq.${other.id}),and(sender_id.eq.${other.id},receiver_id.eq.${me.id})`)
+            );
+
+            if (existing.length) throw new Error('Request or friendship already exists.');
+
+            await run(db.from('friend_requests').insert({
+              sender_id:me.id,receiver_id:other.id,status:'pending'
+            }));
+          }
+
+          if (action === 'accept' || action === 'reject') {
+            await run(
+              db.from('friend_requests')
+                .update({status:action === 'accept' ? 'accepted' : 'rejected'})
+                .eq('id',id)
+                .eq('receiver_id',me.id)
+                .eq('status','pending')
+            );
+          }
+
+          if (action === 'cancel') {
+            await run(
+              db.from('friend_requests')
+                .delete()
+                .eq('id',id)
+                .eq('sender_id',me.id)
+                .eq('status','pending')
+            );
+          }
+
+          await pages.friends();
+        } catch(error) {
+          errorBox.textContent = error.message;
+        }
+      }
+
+      host.querySelector('#add-friend').onsubmit = event => {
+        event.preventDefault();
+        act('send',event.target.nick.value.trim());
+      };
+
+      host.querySelectorAll('[data-act]').forEach(button => {
+        button.onclick = () => act(button.dataset.act,button.dataset.id);
+      });
+
+    } catch(error) {
+      host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(error.message)}</p></div>`;
+    }
+  }
+};
