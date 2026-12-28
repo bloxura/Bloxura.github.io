@@ -494,3 +494,404 @@ const pages = {
     }
   }
 };
+/* PROFILE PAGE */
+
+async function profilePage(nick) {
+  const host = pageHost();
+  host.innerHTML = '<div class="box">Loading profile...</div>';
+
+  try {
+    const profile = await run(
+      db.from('profiles').select('*').eq('nick',nick).maybeSingle()
+    );
+
+    if (!profile) throw new Error('Player not found.');
+
+    const isMe = profile.id === me.id;
+
+    const relationRows = await run(
+      db.from('friend_requests')
+        .select('*')
+        .or(`and(sender_id.eq.${me.id},receiver_id.eq.${profile.id}),and(sender_id.eq.${profile.id},receiver_id.eq.${me.id})`)
+    );
+
+    const relation = relationRows[0];
+
+    const profileRequests = await run(
+      db.from('friend_requests')
+        .select('sender_id,receiver_id')
+        .eq('status','accepted')
+        .or(`sender_id.eq.${profile.id},receiver_id.eq.${profile.id}`)
+    );
+
+    const friendIds = profileRequests.map(r =>
+      r.sender_id === profile.id ? r.receiver_id : r.sender_id
+    );
+
+    const joined = profile.created_at
+      ? new Date(profile.created_at).toLocaleDateString()
+      : 'Unknown';
+
+    const birthday = profile.birthday
+      ? new Date(profile.birthday + 'T00:00:00').toLocaleDateString()
+      : 'Not specified';
+
+    host.innerHTML = `
+      <div class="classic-profile">
+        <div class="profile-banner">
+          <div class="profile-avatar">
+            ${avatar({head:profile.head,torso:profile.torso,legs:profile.legs})}
+          </div>
+
+          <div class="profile-heading">
+            <h1>${escapeHTML(profile.nick)}</h1>
+            <p class="profile-status"><span class="offline-dot"></span> Offline</p>
+            <div class="profile-actions">
+              ${isMe
+                ? '<span class="profile-self">This is your profile</span>'
+                : relation?.status === 'accepted'
+                  ? '<span class="profile-self">Friends</span>'
+                  : relation?.status === 'pending'
+                    ? '<span class="profile-self">Request pending</span>'
+                    : '<button id="profile-add-friend">Add Friend</button>'}
+            </div>
+          </div>
+        </div>
+
+        <nav class="profile-tabs">
+          <a class="active" href="#profile/${encodeURIComponent(profile.nick)}">Profile</a>
+          <a href="#profile/${encodeURIComponent(profile.nick)}">Creations</a>
+          <a href="#profile/${encodeURIComponent(profile.nick)}">Statistics</a>
+        </nav>
+
+        <section class="profile-panel">
+          <h2>About</h2>
+          <div class="profile-about">
+            Welcome to ${escapeHTML(profile.nick)}'s profile!
+          </div>
+        </section>
+
+        <section class="profile-panel">
+          <h2>Statistics</h2>
+          <div class="profile-stat-grid">
+            <div><b>${friendIds.length}</b><span>Friends</span></div>
+            <div><b>${escapeHTML(joined)}</b><span>Join Date</span></div>
+            <div><b>${escapeHTML(birthday)}</b><span>Birthday</span></div>
+          </div>
+        </section>
+
+        <section class="profile-panel">
+          <h2>Friends (${friendIds.length})</h2>
+          <div class="profile-friends" id="profile-friends">Loading friends...</div>
+        </section>
+      </div>
+    `;
+
+    const friendsBox = host.querySelector('#profile-friends');
+
+    if (!friendIds.length) {
+      friendsBox.innerHTML = '<p class="profile-empty">No friends yet.</p>';
+    } else {
+      const people = await run(
+        db.from('profiles')
+          .select('id,nick,head,torso,legs')
+          .in('id',friendIds)
+      );
+
+      friendsBox.innerHTML = people.map(person => `
+        <a class="profile-friend" href="#profile/${encodeURIComponent(person.nick)}">
+          <div class="profile-friend-avatar">
+            ${avatar({head:person.head,torso:person.torso,legs:person.legs})}
+          </div>
+          <b>${escapeHTML(person.nick)}</b>
+        </a>
+      `).join('');
+    }
+
+    const addButton = host.querySelector('#profile-add-friend');
+
+    if (addButton) {
+      addButton.onclick = async () => {
+        addButton.disabled = true;
+        addButton.textContent = 'Sending...';
+
+        try {
+          await run(db.from('friend_requests').insert({
+            sender_id:me.id,
+            receiver_id:profile.id,
+            status:'pending'
+          }));
+
+          addButton.textContent = 'Request Sent';
+        } catch(error) {
+          addButton.textContent = error.message;
+          addButton.disabled = false;
+        }
+      };
+    }
+
+  } catch(error) {
+    host.innerHTML = `
+      <div class="box">
+        <h1>Player not found</h1>
+        <p>${escapeHTML(error.message)}</p>
+        <a href="#home">Return Home</a>
+      </div>
+    `;
+  }
+}
+
+function bindTopLogin() {
+  if (!topLogin) return;
+
+  topLogin.hidden = !!me;
+
+  topLogin.onsubmit = async event => {
+    event.preventDefault();
+
+    const errorBox = document.querySelector('#top-login-error');
+    const button = topLogin.querySelector('button');
+    errorBox.textContent = '';
+    button.disabled = true;
+
+    const nick = topLogin.elements.nick.value.trim().toLowerCase();
+    const password = topLogin.elements.pass.value;
+
+    try {
+      if (!/^[a-z0-9_]{3,20}$/.test(nick)) throw new Error('Invalid username.');
+
+      await run(db.auth.signInWithPassword({
+        email:toAuthEmail(nick),password
+      }));
+
+      await loadMe();
+      if (!me) throw new Error('Profile not found.');
+
+      location.hash = 'home';
+      await render();
+    } catch(error) {
+      errorBox.textContent = error.message === 'Invalid login credentials'
+        ? 'Wrong username or password.'
+        : error.message;
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+function login() {
+  const months = [
+    'January','February','March','April','May','June',
+    'July','August','September','October','November','December'
+  ];
+
+  const monthOptions = months.map((month,index) =>
+    `<option value="${String(index+1).padStart(2,'0')}">${month}</option>`
+  ).join('');
+
+  const dayOptions = Array.from({length:31},(_,index) =>
+    `<option value="${String(index+1).padStart(2,'0')}">${index+1}</option>`
+  ).join('');
+
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from(
+    {length:currentYear-1920+1},
+    (_,index) => currentYear-index
+  ).map(year => `<option value="${year}">${year}</option>`).join('');
+
+  app.innerHTML = `
+    <section class="landing">
+      <div class="landing-visual">
+        <div class="landing-copy">
+          <h1>BLOXURA</h1>
+          <p>You Make the Game</p>
+        </div>
+      </div>
+
+      <section class="signup-card">
+        <h2>SIGN UP AND START HAVING FUN!</h2>
+        <form id="signup-form">
+          <label>Username
+            <input name="nick" minlength="3" maxlength="20"
+              pattern="[A-Za-z0-9_]{3,20}" placeholder="Choose a username" required>
+          </label>
+          <label>Password
+            <input name="pass" type="password" minlength="6"
+              placeholder="Create a password" required>
+          </label>
+          <label>Confirm Password
+            <input name="confirm" type="password" minlength="6"
+              placeholder="Confirm your password" required>
+          </label>
+
+          <fieldset class="birthday-fields">
+            <legend>Birthday</legend>
+            <div class="birthday-selects">
+              <select name="month" required><option value="">Month</option>${monthOptions}</select>
+              <select name="day" required><option value="">Day</option>${dayOptions}</select>
+              <select name="year" required><option value="">Year</option>${yearOptions}</select>
+            </div>
+          </fieldset>
+
+          <fieldset class="gender-fields">
+            <legend>Gender</legend>
+            <div class="gender-options">
+              <label class="gender-option">
+                <input type="radio" name="gender" value="male">
+                <span>♂</span><span>Male</span>
+              </label>
+              <label class="gender-option">
+                <input type="radio" name="gender" value="female">
+                <span>♀</span><span>Female</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button type="submit" id="signup-submit">Sign Up</button>
+        </form>
+        <p class="auth-error" id="signup-error" role="alert"></p>
+        <p class="signup-login-note">Already have an account? Log in from the blue bar above.</p>
+      </section>
+    </section>
+  `;
+
+  const form = document.querySelector('#signup-form');
+  const errorBox = document.querySelector('#signup-error');
+  const button = document.querySelector('#signup-submit');
+
+  form.onsubmit = async event => {
+    event.preventDefault();
+    errorBox.textContent = '';
+    button.disabled = true;
+
+    const nick = form.elements.nick.value.trim().toLowerCase();
+    const password = form.elements.pass.value;
+    const confirmPassword = form.elements.confirm.value;
+    const month = Number(form.elements.month.value);
+    const day = Number(form.elements.day.value);
+    const year = Number(form.elements.year.value);
+    const gender = form.elements.gender.value || null;
+
+    try {
+      if (!/^[a-z0-9_]{3,20}$/.test(nick)) throw new Error('Username must be 3-20 characters.');
+      if (password.length < 6) throw new Error('Password must contain at least 6 characters.');
+      if (password !== confirmPassword) throw new Error('Passwords do not match.');
+
+      const birthday = new Date(year, month - 1, day);
+      if (!month || !day || !year ||
+          birthday.getFullYear() !== year ||
+          birthday.getMonth() !== month - 1 ||
+          birthday.getDate() !== day) {
+        throw new Error('Please enter a valid birthday.');
+      }
+
+      const { data, error } = await db.auth.signUp({
+        email:toAuthEmail(nick),
+        password,
+        options:{data:{nick}}
+      });
+
+      if (error) throw error;
+
+      if (!data.session) {
+        form.reset();
+        errorBox.textContent = 'Account created. Finish confirmation if required, then log in.';
+        return;
+      }
+
+      const birthdayValue = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+
+      await run(
+        db.from('profiles')
+          .update({birthday:birthdayValue,gender})
+          .eq('id',data.user.id)
+      );
+
+      await loadMe(data.session);
+      if (!me) throw new Error('Profile could not be loaded.');
+      await render();
+
+    } catch(error) {
+      errorBox.textContent = error.message || 'Could not create account.';
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+async function render() {
+  if (!authReady) return;
+
+  if (!me) {
+    if (userBox) userBox.innerHTML = '';
+    if (topLogin) topLogin.hidden = false;
+    login();
+    bindTopLogin();
+    return;
+  }
+
+  if (topLogin) topLogin.hidden = true;
+
+  if (userBox) {
+    userBox.innerHTML = `
+      <b>${escapeHTML(me.nick)}</b>
+      <button type="button" id="logout-button">Log Out</button>
+    `;
+
+    userBox.querySelector('#logout-button').onclick = async () => {
+      const { error } = await db.auth.signOut();
+      if (error) {
+        alert(error.message);
+        return;
+      }
+      me = null;
+      location.hash = '';
+      await render();
+    };
+  }
+
+  authenticatedShell();
+
+  const route = (location.hash || '#home').slice(1);
+
+  if (route.toLowerCase().startsWith('profile/')) {
+    const nick = decodeURIComponent(route.slice(8));
+    await profilePage(nick);
+    return;
+  }
+
+  const allowed = ['home','games','avatar','friends','news'];
+  const page = route.toLowerCase();
+
+  if (!allowed.includes(page)) {
+    history.replaceState(null,'','#home');
+    await pages.home();
+    return;
+  }
+
+  if (page === 'games' || page === 'avatar') {
+    await pages.home();
+    return;
+  }
+
+  await pages[page]();
+}
+
+async function start() {
+  try {
+    await loadMe();
+  } catch(error) {
+    console.error('Bloxura startup:',error);
+    me = null;
+  } finally {
+    authReady = true;
+    bindTopLogin();
+    await render();
+  }
+}
+
+window.addEventListener('hashchange',() => {
+  if (authReady && me) render();
+});
+
+start();
