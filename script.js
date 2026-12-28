@@ -91,15 +91,17 @@ function authenticatedShell() {
         '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
       '</nav>' +
       '<a href="#news" style="display:block;text-decoration:none;background:#fff;border:1px solid #ccc;color:inherit">' +
-        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
+        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\\'s New</div>' +
         '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Read the latest Bloxura updates and announcements.<p style="margin:10px 0 0;color:#0876b5;font-size:11px;font-weight:bold">Read more »</p></div>' +
       '</a>' +
     '</aside>' +
     '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;width:min(1250px,96%);margin:18px auto;align-items:start;padding-left:52px">' +
       '<section id="page-content" style="min-width:0"></section>' +
-      '<aside style="display:grid;gap:12px">' +
-        '<div style="background:#fff;border:1px solid #ccc;padding:8px;text-align:center"><small style="color:#999">ADVERTISEMENT</small><div style="min-height:230px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;font-size:13px;margin-top:8px">Your ad here</div></div>' +
-        '<div style="background:#fff;border:1px solid #ccc;padding:10px;text-align:center"><small style="color:#999">ADVERTISEMENT</small><div style="min-height:130px;display:grid;place-items:center;background:#f0f0f0;color:#aaa;margin-top:8px;font-size:12px">Ad space</div></div>' +
+      '<aside class="ad-column">' +
+        '<div class="ad-panel">' +
+          '<small class="ad-label">ADVERTISEMENT</small>' +
+          '<div class="ad-space">Your ad here</div>' +
+        '</div>' +
       '</aside>' +
     '</div>';
 
@@ -155,7 +157,7 @@ function authenticatedShell() {
     responsive = document.createElement('style');
     responsive.id = 'bloxura-shell-responsive';
     responsive.textContent =
-      '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>aside{display:none!important}}';
+      '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>.ad-column{display:block!important}.ad-panel{min-height:150px!important}.ad-space{min-height:120px!important}}';
     document.head.appendChild(responsive);
   }
 }
@@ -169,16 +171,16 @@ const pages = {
         .classic-home { font-family:Arial,sans-serif;color:#444; }
         .classic-home * { box-sizing:border-box; }
         .home-heading {
-          display:flex;justify-content:space-between;align-items:center;
-          border-bottom:1px solid #ccc;padding-bottom:10px;margin-bottom:14px;
+          display:flex;align-items:center;
+          border-bottom:1px solid #ccc;
+          padding-bottom:10px;margin-bottom:14px;
         }
-        .home-heading h1 { margin:0;font-size:25px;font-weight:400; }
-        .home-columns {
-          display:grid;grid-template-columns:190px minmax(0,1fr) 190px;
-          gap:12px;align-items:start;
+        .home-heading h1 {
+          margin:0;font-size:25px;font-weight:400;
         }
         .home-panel {
-          background:#fff;border:1px solid #ccc;margin-bottom:12px;
+          background:#fff;border:1px solid #ccc;
+          margin-bottom:12px;
         }
         .home-panel-title {
           background:#eee;border-bottom:1px solid #ccc;
@@ -187,29 +189,7 @@ const pages = {
         .home-panel-body { padding:11px;font-size:12px; }
         .home-panel a { color:#0876b5;text-decoration:none; }
         .home-panel a:hover { text-decoration:underline; }
-        .home-nav { display:grid;gap:9px; }
-        .home-nav a { font-weight:bold; }
         .home-muted { color:#888;line-height:1.5; }
-        .home-friend-list {
-          display:flex;gap:12px;overflow-x:auto;
-        }
-        .home-friend {
-          width:70px;flex-shrink:0;text-align:center;
-          font-size:11px;overflow:hidden;
-        }
-        .home-friend-avatar {
-          width:60px;height:60px;margin:auto auto 5px;
-          overflow:hidden;background:#eee;border:1px solid #ccc;
-          display:flex;justify-content:center;
-        }
-        .home-friend-avatar .avatar {
-          transform:scale(.34);transform-origin:top center;
-          margin-top:2px;
-        }
-        .home-friend-name {
-          display:block;overflow:hidden;text-overflow:ellipsis;
-          white-space:nowrap;font-weight:bold;
-        }
         .home-games {
           display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
           gap:10px;
@@ -219,159 +199,44 @@ const pages = {
           background:var(--game-color);color:white;
           border:1px solid #bbb;font-size:30px;font-weight:bold;
         }
-        .home-game b {
-          display:block;font-size:12px;margin:6px 0;
-        }
+        .home-game b { display:block;font-size:12px;margin:6px 0; }
         .home-game small { color:#888;font-size:10px; }
-        .home-news-link {
-          display:block;color:inherit!important;
-          text-decoration:none!important;
-        }
-        .home-news-link:hover { background:#f7f7f7; }
-        @media(max-width:850px) {
-          .home-columns { grid-template-columns:170px minmax(0,1fr); }
-          .home-right { grid-column:1/-1; }
-        }
         @media(max-width:560px) {
-          .home-columns { grid-template-columns:1fr; }
           .home-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
-          .home-right { grid-column:auto; }
         }
       </style>
 
       <div class="classic-home">
         <div class="home-heading">
           <h1>Home</h1>
-          <span class="home-muted">BLOXURA</span>
         </div>
 
-        <div class="home-columns">
-          <aside>
-            <section class="home-panel">
-              <div class="home-panel-title">My Roblox</div>
-              <div class="home-panel-body home-nav">
-                <a href="#profile/${encodeURIComponent(me.nick)}">My Profile</a>
-                <a href="#friends">My Friends</a>
-                <a href="#games">Games</a>
-                <a href="#avatar">Avatar</a>
-              </div>
-            </section>
+        <section class="home-panel">
+          <div class="home-panel-title">My Feed</div>
+          <div class="home-panel-body home-muted">
+            Your activity feed will appear here.
+          </div>
+        </section>
 
-            <section class="home-panel">
-              <div class="home-panel-title">Best Friends</div>
-              <div class="home-panel-body">
-                <div id="home-friends" class="home-muted">
-                  Loading friends...
-                </div>
-              </div>
-            </section>
-          </aside>
-
-          <main>
-            <section class="home-panel">
-              <div class="home-panel-title">My Feed</div>
-              <div class="home-panel-body home-muted">
-                Your activity feed will appear here.
-              </div>
-            </section>
-
-            <section class="home-panel">
-              <div class="home-panel-title">Games</div>
-              <div class="home-panel-body">
-                <div class="home-games">
-                  ${games.map(([name,color]) => `
-                    <article class="home-game">
-                      <div class="home-game-art"
-                        style="--game-color:${color}">
-                        ${escapeHTML(name.charAt(0))}
-                      </div>
-                      <b><a href="#games">${escapeHTML(name)}</a></b>
-                      <small>Community experience</small>
-                    </article>
-                  `).join('')}
-                </div>
-              </div>
-            </section>
-          </main>
-
-          <aside class="home-right">
-            <section class="home-panel">
-              <div class="home-panel-title">What's New</div>
-              <a href="#news" class="home-news-link">
-                <div class="home-panel-body">
-                  <b>Bloxura Classic</b>
-                  <p class="home-muted">
-                    See the latest updates and announcements.
-                  </p>
-                  <span>Read more »</span>
-                </div>
-              </a>
-            </section>
-
-            <section class="home-panel">
-              <div class="home-panel-title">Recently Played</div>
-              <div class="home-panel-body home-muted">
-                Your recently played games will appear here.
-              </div>
-            </section>
-          </aside>
-        </div>
+        <section class="home-panel">
+          <div class="home-panel-title">Games</div>
+          <div class="home-panel-body">
+            <div class="home-games">
+              ${games.map(([name,color]) => `
+                <article class="home-game">
+                  <div class="home-game-art" style="--game-color:${color}">
+                    ${escapeHTML(name.charAt(0))}
+                  </div>
+                  <b><a href="#games">${escapeHTML(name)}</a></b>
+                  <small>Community experience</small>
+                </article>
+              `).join('')}
+            </div>
+          </div>
+        </section>
       </div>
     `;
-
-    const friendsBox = host.querySelector('#home-friends');
-
-    try {
-      const requests = await run(
-        db.from('friend_requests')
-          .select('sender_id,receiver_id')
-          .eq('status','accepted')
-          .or(`sender_id.eq.${me.id},receiver_id.eq.${me.id}`)
-      );
-
-      const ids = requests.map(request =>
-        request.sender_id === me.id
-          ? request.receiver_id
-          : request.sender_id
-      );
-
-      if (!ids.length) {
-        friendsBox.innerHTML =
-          '<span class="home-muted">No friends yet.</span>';
-        return;
-      }
-
-      const friends = await run(
-        db.from('profiles')
-          .select('id,nick,head,torso,legs')
-          .in('id',ids)
-      );
-
-      friendsBox.innerHTML = `
-        <div class="home-friend-list">
-          ${friends.map(friend => `
-            <a class="home-friend"
-              href="#profile/${encodeURIComponent(friend.nick)}">
-              <div class="home-friend-avatar">
-                ${avatar({
-                  head:friend.head,
-                  torso:friend.torso,
-                  legs:friend.legs
-                })}
-              </div>
-              <span class="home-friend-name">
-                ${escapeHTML(friend.nick)}
-              </span>
-            </a>
-          `).join('')}
-        </div>
-      `;
-    } catch(error) {
-      friendsBox.textContent = 'Could not load friends.';
-    }
-  },
-
-  async news() {
+  },  async news() {
     const host = pageHost();
 
     host.innerHTML = `
