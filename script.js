@@ -75,6 +75,7 @@ const avatar = colors => `
     <div class="legs" style="background:${colors.legs}"></div>
   </div>
 `;
+
 function authenticatedShell() {
   app.innerHTML =
     '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:rgba(0,0,0,.35);z-index:1000"></div>' +
@@ -89,10 +90,10 @@ function authenticatedShell() {
         '<a href="#avatar" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Avatar</a>' +
         '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
       '</nav>' +
-      '<section style="background:#fff;border:1px solid #ccc">' +
+      '<a href="#news" style="display:block;text-decoration:none;background:#fff;border:1px solid #ccc;color:inherit">' +
         '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
-        '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Welcome to the Bloxura community. Explore games, meet other players and customize your avatar.<p style="margin:10px 0 0;color:#888;font-size:10px">Bloxura Classic</p></div>' +
-      '</section>' +
+        '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Read the latest Bloxura updates and announcements.<p style="margin:10px 0 0;color:#0876b5;font-size:11px;font-weight:bold">Read more »</p></div>' +
+      '</a>' +
     '</aside>' +
     '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:16px;width:min(1250px,96%);margin:18px auto;align-items:start;padding-left:52px">' +
       '<section id="page-content" style="min-width:0"></section>' +
@@ -165,184 +166,127 @@ const pages = {
 
     host.innerHTML = `
       <style>
-        .classic-home { color:#393b3d;font-family:Arial,Helvetica,sans-serif; }
+        .classic-home { font-family:Arial,sans-serif;color:#444; }
         .classic-home * { box-sizing:border-box; }
-        .classic-home .home-titlebar {
-          display:flex;align-items:center;justify-content:space-between;
-          padding:0 0 12px;margin:0 0 14px;border-bottom:1px solid #c8c8c8;
+        .home-heading {
+          display:flex;justify-content:space-between;align-items:center;
+          border-bottom:1px solid #ccc;padding-bottom:10px;margin-bottom:14px;
         }
-        .classic-home .home-titlebar h1 { margin:0;color:#333;font-size:25px;font-weight:400; }
-        .classic-home .home-titlebar span { color:#888;font-size:11px; }
-        .classic-home .home-columns {
-          display:grid;grid-template-columns:minmax(0,1fr);
-          gap:14px;align-items:start;
+        .home-heading h1 { margin:0;font-size:25px;font-weight:400; }
+        .home-columns {
+          display:grid;grid-template-columns:190px minmax(0,1fr) 190px;
+          gap:12px;align-items:start;
         }
-        .classic-home .home-main,.classic-home .home-side { min-width:0; }
-        .classic-home .welcome {
-          display:flex;align-items:center;gap:14px;padding:13px 15px;
-          margin-bottom:14px;background:#fff;border:1px solid #c8c8c8;
+        .home-panel {
+          background:#fff;border:1px solid #ccc;margin-bottom:12px;
         }
-        .classic-home .welcome-avatar {
-          width:76px;height:76px;overflow:hidden;flex-shrink:0;
-          border:1px solid #ccc;background:#e8e8e8;
-          display:flex;justify-content:center;align-items:flex-start;
+        .home-panel-title {
+          background:#eee;border-bottom:1px solid #ccc;
+          padding:9px 10px;font-size:14px;font-weight:bold;
         }
-        .classic-home .welcome-avatar .avatar {
-          transform:scale(.42);transform-origin:top center;margin-top:3px;
+        .home-panel-body { padding:11px;font-size:12px; }
+        .home-panel a { color:#0876b5;text-decoration:none; }
+        .home-panel a:hover { text-decoration:underline; }
+        .home-nav { display:grid;gap:9px; }
+        .home-nav a { font-weight:bold; }
+        .home-muted { color:#888;line-height:1.5; }
+        .home-friend-list {
+          display:flex;gap:12px;overflow-x:auto;
         }
-        .classic-home .welcome h2 {
-          margin:0 0 5px;color:#333;font-size:20px;font-weight:400;
-        }
-        .classic-home .welcome p { margin:0;color:#777;font-size:12px; }
-        .classic-home .classic-section {
-          background:#fff;border:1px solid #c8c8c8;margin-bottom:14px;
-        }
-        .classic-home .section-title {
-          display:flex;align-items:center;justify-content:space-between;
-          min-height:39px;padding:8px 11px;
-          border-bottom:1px solid #d5d5d5;background:#f4f4f4;
-        }
-        .classic-home .section-title h2 {
-          font-size:16px;font-weight:400;margin:0;color:#444;
-        }
-        .classic-home .section-title a {
-          font-size:11px;font-weight:bold;color:#0876b5;
-        }
-        .classic-home .section-content { padding:12px; }
-        .classic-home .friend-strip {
-          display:flex;gap:12px;overflow-x:auto;padding:3px 1px 8px;
-        }
-        .classic-home .friend-card {
-          width:76px;flex:0 0 76px;text-align:center;
+        .home-friend {
+          width:70px;flex-shrink:0;text-align:center;
           font-size:11px;overflow:hidden;
         }
-        .classic-home .friend-circle {
-          width:62px;height:62px;margin:0 auto 6px;overflow:hidden;
-          border:1px solid #ccc;background:#eee;
-          display:flex;justify-content:center;align-items:flex-start;
+        .home-friend-avatar {
+          width:60px;height:60px;margin:auto auto 5px;
+          overflow:hidden;background:#eee;border:1px solid #ccc;
+          display:flex;justify-content:center;
         }
-        .classic-home .friend-circle .avatar {
-          transform:scale(.34);transform-origin:top center;margin-top:2px;
+        .home-friend-avatar .avatar {
+          transform:scale(.34);transform-origin:top center;
+          margin-top:2px;
         }
-        .classic-home .friend-name {
+        .home-friend-name {
           display:block;overflow:hidden;text-overflow:ellipsis;
-          white-space:nowrap;color:#0876b5;font-weight:bold;
+          white-space:nowrap;font-weight:bold;
         }
-        .classic-home .game-grid {
-          display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+        .home-games {
+          display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+          gap:10px;
         }
-        .classic-home .game-card {
-          min-width:0;background:#fff;overflow:hidden;
+        .home-game-art {
+          height:95px;display:grid;place-items:center;
+          background:var(--game-color);color:white;
+          border:1px solid #bbb;font-size:30px;font-weight:bold;
         }
-        .classic-home .game-art {
-          height:104px;display:grid;place-items:center;
-          background:linear-gradient(145deg,rgba(255,255,255,.25),transparent 58%),var(--game-color);
-          border:1px solid #c8c8c8;color:white;font-size:32px;
-          font-weight:bold;text-shadow:1px 2px 3px #3338;
+        .home-game b {
+          display:block;font-size:12px;margin:6px 0;
         }
-        .classic-home .game-info { padding:6px 1px 2px; }
-        .classic-home .game-info b {
-          display:block;font-size:12px;margin-bottom:5px;
-          overflow-wrap:anywhere;color:#0876b5;
+        .home-game small { color:#888;font-size:10px; }
+        .home-news-link {
+          display:block;color:inherit!important;
+          text-decoration:none!important;
         }
-        .classic-home .game-info small { color:#888;font-size:10px; }
-        .classic-home .game-info a {
-          display:inline-block;margin-top:6px;padding:5px 12px;
-          background:#1683bd;color:#fff;font-size:11px;
-          font-weight:bold;text-decoration:none;border:1px solid #08699f;
+        .home-news-link:hover { background:#f7f7f7; }
+        @media(max-width:850px) {
+          .home-columns { grid-template-columns:170px minmax(0,1fr); }
+          .home-right { grid-column:1/-1; }
         }
-        .classic-home .game-info a:hover { background:#08669e; }
-        .classic-home .empty-friends { color:#777;font-size:12px; }
-        .classic-home .side-card {
-          background:#fff;border:1px solid #c8c8c8;margin-bottom:12px;
-        }
-        .classic-home .side-title {
-          padding:8px 10px;background:#f4f4f4;
-          border-bottom:1px solid #d5d5d5;color:#444;font-size:14px;
-        }
-        .classic-home .side-content {
-          padding:10px;font-size:11px;color:#666;line-height:1.5;
-        }
-        .classic-home .side-links { display:grid;gap:7px; }
-        .classic-home .side-links a { color:#0876b5;font-weight:bold; }
-        .classic-home .side-note { color:#888;font-size:10px; }
-        @media(max-width:760px) {
-          .classic-home .home-columns { grid-template-columns:1fr; }
-          .classic-home .home-side {
-            display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
-          }
-          .classic-home .side-card { margin:0; }
-        }
-        @media(max-width:520px) {
-          .classic-home .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-          .classic-home .game-art { height:95px; }
-          .classic-home .home-side { grid-template-columns:1fr; }
+        @media(max-width:560px) {
+          .home-columns { grid-template-columns:1fr; }
+          .home-games { grid-template-columns:repeat(2,minmax(0,1fr)); }
+          .home-right { grid-column:auto; }
         }
       </style>
 
       <div class="classic-home">
-        <div class="home-titlebar">
+        <div class="home-heading">
           <h1>Home</h1>
-          <span>BLOXURA</span>
+          <span class="home-muted">BLOXURA</span>
         </div>
 
         <div class="home-columns">
-          <main class="home-main">
-            <div class="welcome">
-              <a href="#profile/${encodeURIComponent(me.nick)}" class="welcome-avatar">${avatar(me.colors)}</a>
-              <div>
-                <h2>Hello, ${escapeHTML(me.nick)}!</h2>
-              </div>
-            </div>
-
-            <section class="classic-section">
-              <div class="section-title">
-                <h2>Friends</h2><a href="#friends">See All</a>
-              </div>
-              <div class="section-content">
-                <div class="friend-strip" id="home-friends">
-                  <span class="empty-friends">Loading friends...</span>
-                </div>
-              </div>
-            </section>
-            <section class="classic-section">
-              <div class="section-title">
-                <h2>Continue Playing</h2><a href="#games">See All</a>
-              </div>
-              <div class="section-content">
-                <div class="game-grid">
-                  ${games.slice(0,3).map(([name,color]) => `
-                    <article class="game-card">
-                      <div class="game-art" style="--game-color:${color}">
-                        ${escapeHTML(name.charAt(0))}
-                      </div>
-                      <div class="game-info">
-                        <b>${escapeHTML(name)}</b>
-                        <small>Community experience</small><br>
-                        <a href="#games">Play</a>
-                      </div>
-                    </article>
-                  `).join('')}
-                </div>
+          <aside>
+            <section class="home-panel">
+              <div class="home-panel-title">My Roblox</div>
+              <div class="home-panel-body home-nav">
+                <a href="#profile/${encodeURIComponent(me.nick)}">My Profile</a>
+                <a href="#friends">My Friends</a>
+                <a href="#games">Games</a>
+                <a href="#avatar">Avatar</a>
               </div>
             </section>
 
-            <section class="classic-section">
-              <div class="section-title">
-                <h2>Recommended For You</h2><a href="#games">More Games</a>
+            <section class="home-panel">
+              <div class="home-panel-title">Best Friends</div>
+              <div class="home-panel-body">
+                <div id="home-friends" class="home-muted">
+                  Loading friends...
+                </div>
               </div>
-              <div class="section-content">
-                <div class="game-grid">
-                  ${games.slice(3).map(([name,color]) => `
-                    <article class="game-card">
-                      <div class="game-art" style="--game-color:${color}">
+            </section>
+          </aside>
+
+          <main>
+            <section class="home-panel">
+              <div class="home-panel-title">My Feed</div>
+              <div class="home-panel-body home-muted">
+                Your activity feed will appear here.
+              </div>
+            </section>
+
+            <section class="home-panel">
+              <div class="home-panel-title">Games</div>
+              <div class="home-panel-body">
+                <div class="home-games">
+                  ${games.map(([name,color]) => `
+                    <article class="home-game">
+                      <div class="home-game-art"
+                        style="--game-color:${color}">
                         ${escapeHTML(name.charAt(0))}
                       </div>
-                      <div class="game-info">
-                        <b>${escapeHTML(name)}</b>
-                        <small>Community experience</small><br>
-                        <a href="#games">Play</a>
-                      </div>
+                      <b><a href="#games">${escapeHTML(name)}</a></b>
+                      <small>Community experience</small>
                     </article>
                   `).join('')}
                 </div>
@@ -350,6 +294,27 @@ const pages = {
             </section>
           </main>
 
+          <aside class="home-right">
+            <section class="home-panel">
+              <div class="home-panel-title">What's New</div>
+              <a href="#news" class="home-news-link">
+                <div class="home-panel-body">
+                  <b>Bloxura Classic</b>
+                  <p class="home-muted">
+                    See the latest updates and announcements.
+                  </p>
+                  <span>Read more »</span>
+                </div>
+              </a>
+            </section>
+
+            <section class="home-panel">
+              <div class="home-panel-title">Recently Played</div>
+              <div class="home-panel-body home-muted">
+                Your recently played games will appear here.
+              </div>
+            </section>
+          </aside>
         </div>
       </div>
     `;
@@ -365,15 +330,14 @@ const pages = {
       );
 
       const ids = requests.map(request =>
-        request.sender_id === me.id ? request.receiver_id : request.sender_id
+        request.sender_id === me.id
+          ? request.receiver_id
+          : request.sender_id
       );
 
       if (!ids.length) {
-        friendsBox.innerHTML = `
-          <span class="empty-friends">
-            You don't have any friends yet. <a href="#friends">Find friends</a>
-          </span>
-        `;
+        friendsBox.innerHTML =
+          '<span class="home-muted">No friends yet.</span>';
         return;
       }
 
@@ -383,18 +347,46 @@ const pages = {
           .in('id',ids)
       );
 
-      friendsBox.innerHTML = friends.map(friend => `
-        <a class="friend-card" href="#profile/${encodeURIComponent(friend.nick)}">
-          <div class="friend-circle">
-            ${avatar({head:friend.head,torso:friend.torso,legs:friend.legs})}
-          </div>
-          <span class="friend-name">${escapeHTML(friend.nick)}</span>
-        </a>
-      `).join('');
-    } catch (error) {
-      friendsBox.textContent = 'Could not load friends: ' + error.message;
+      friendsBox.innerHTML = `
+        <div class="home-friend-list">
+          ${friends.map(friend => `
+            <a class="home-friend"
+              href="#profile/${encodeURIComponent(friend.nick)}">
+              <div class="home-friend-avatar">
+                ${avatar({
+                  head:friend.head,
+                  torso:friend.torso,
+                  legs:friend.legs
+                })}
+              </div>
+              <span class="home-friend-name">
+                ${escapeHTML(friend.nick)}
+              </span>
+            </a>
+          `).join('')}
+        </div>
+      `;
+    } catch(error) {
+      friendsBox.textContent = 'Could not load friends.';
     }
   },
+
+  async news() {
+    const host = pageHost();
+
+    host.innerHTML = `
+      <div class="box">
+        <h1>What's New</h1>
+        <p>Welcome to Bloxura Classic!</p>
+        <hr>
+        <h2>Bloxura Home</h2>
+        <p>Our classic-inspired Home page is getting a new look.</p>
+        <p class="muted">Bloxura Team</p>
+        <a href="#home">« Back to Home</a>
+      </div>
+    `;
+  },
+
   async friends() {
     const host = pageHost();
     host.innerHTML = '<div class="box"><h1>Friends</h1>Loading...</div>';
@@ -473,7 +465,9 @@ const pages = {
             const nick = id.toLowerCase();
             const other = await run(
               db.from('profiles').select('id').eq('nick',nick).maybeSingle()
-            );            if (!other) throw new Error('Player not found.');
+            );
+
+            if (!other) throw new Error('Player not found.');
             if (other.id === me.id) throw new Error('You cannot add yourself.');
 
             const existing = await run(
@@ -528,9 +522,7 @@ const pages = {
       host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(error.message)}</p></div>`;
     }
   }
-};
-
-/* PROFILE PAGE */
+};/* PROFILE PAGE */
 
 async function profilePage(nick) {
   const host = pageHost();
@@ -896,7 +888,7 @@ async function render() {
     return;
   }
 
-  const allowed = ['home','games','avatar','friends'];
+  const allowed = ['home','games','avatar','friends','news'];
   const page = route.toLowerCase();
 
   if (!allowed.includes(page)) {
