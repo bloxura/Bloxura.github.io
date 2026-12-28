@@ -91,7 +91,7 @@ function authenticatedShell() {
         '<a href="#friends" style="padding:11px 10px;color:#444;font-weight:bold;border:1px solid #ddd;background:#fff"> &nbsp; Friends</a>' +
       '</nav>' +
       '<a href="#news" style="display:block;text-decoration:none;background:#fff;border:1px solid #ccc;color:inherit">' +
-        '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\\'s New</div>' +
+               '<div style="padding:9px 10px;background:#eee;border-bottom:1px solid #ddd;color:#444;font-size:14px;font-weight:bold">What\'s New</div>' +
         '<div style="padding:11px;color:#666;font-size:12px;line-height:1.5">Read the latest Bloxura updates and announcements.<p style="margin:10px 0 0;color:#0876b5;font-size:11px;font-weight:bold">Read more »</p></div>' +
       '</a>' +
     '</aside>' +
