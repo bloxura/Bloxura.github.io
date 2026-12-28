@@ -1,17 +1,14 @@
-
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0072bc">
+  <meta name="theme-color" content="#0878b9">
   <title>Bloxura</title>
 
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 64'%3E%3Ctext x='64' y='58' font-family='Arial Black,Arial,sans-serif' font-size='62' font-weight='900' font-style='italic' text-anchor='middle' fill='white' stroke='%23df202b' stroke-width='2' paint-order='stroke fill'%3EBXR%3C/text%3E%3C/svg%3E">
-  
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  
-  <link rel="stylesheet" href="style.css?v=8">
-  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 64'%3E%3Ctext x='64' y='58' font-family='Arial Black,Arial,sans-serif' font-size='62' font-weight='900' font-style='italic' text-anchor='middle' fill='white' stroke='%23df202b' stroke-width='2' paint-order='stroke fill'%3EBXR%3C/text%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="style.css?v=9">
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 </head>
 <body>
@@ -22,11 +19,21 @@
   </a>
 
   <nav class="top-nav">
-    <a href="#home">Home</a>
     <a href="#games">Games</a>
-    <a href="#avatar">Avatar</a>
-    <a href="#friends">Friends</a>
+    <a href="#catalog">Catalog</a>
+    <a href="#develop">Develop</a>
+    <a href="#robux">ROBUX</a>
   </nav>
+
+  <form id="site-search" class="site-search" role="search">
+    <input
+      type="search"
+      name="q"
+      placeholder="Search"
+      aria-label="Search Bloxura"
+    >
+    <button type="submit" aria-label="Search">⌕</button>
+  </form>
 
   <form id="top-login" class="top-login">
     <input
@@ -52,13 +59,17 @@
   <div id="user"></div>
 </header>
 
-<main id="app"></main>
+<nav class="subbar" aria-label="Secondary navigation">
+  <a href="#home">Home</a>
+  <a href="#friends">People</a>
+  <a href="#news">What's New</a>
+</nav>
 
-<footer>
+<main id="app"></main><footer>
   Bloxura is an independent fan project and is not affiliated with Roblox Corporation.
 </footer>
 
-  <script>
+<script>
 window.addEventListener('error', e => {
   document.querySelector('#app').innerHTML =
     '<pre style="color:red;padding:20px;white-space:pre-wrap">' +
@@ -66,14 +77,15 @@ window.addEventListener('error', e => {
     e.filename + ':' + e.lineno +
     '</pre>';
 });
+
 window.addEventListener('unhandledrejection', e => {
   document.querySelector('#app').innerHTML =
     '<pre style="color:red;padding:20px">PROMISE ERROR: ' +
     (e.reason?.message || e.reason) + '</pre>';
 });
-  </script>
-  
-<script src="script.js?v=13"></script>
+</script>
+
+<script src="script.js?v=14"></script>
 
 </body>
-</html>
+</html>to 
