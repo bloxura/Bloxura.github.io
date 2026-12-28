@@ -104,7 +104,7 @@ function authenticatedShell() {
         '</div>' +
       '</aside>' +
     '</div>';
-
+  document.querySelectorAll('.topbar #sidebar-toggle').forEach(button => button.remove());
   const toggle = document.createElement('button');
   toggle.id = 'sidebar-toggle';
   toggle.type = 'button';
