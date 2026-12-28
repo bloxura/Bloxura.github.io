@@ -75,10 +75,8 @@ const avatar = colors => `
     <div class="legs" style="background:${colors.legs}"></div>
   </div>
 `;
-
 function authenticatedShell() {
   app.innerHTML =
-    '<button id="sidebar-toggle" type="button" aria-label="Open side menu" aria-expanded="false" style="position:fixed;top:68px;left:14px;z-index:1003;width:42px;height:40px;border:1px solid #aaa;border-radius:2px;background:#fff;color:#333;font-size:25px;line-height:1;box-shadow:0 1px 4px #0002">☰</button>' +
     '<div id="sidebar-backdrop" hidden style="position:fixed;inset:58px 0 0;background:rgba(0,0,0,.35);z-index:1000"></div>' +
     '<aside id="classic-sidebar" aria-label="Side menu" style="position:fixed;top:58px;bottom:0;left:0;z-index:1001;width:285px;max-width:85vw;overflow-y:auto;padding:16px;background:#f7f7f7;border-right:1px solid #bbb;box-shadow:3px 0 12px #0002;transform:translateX(-105%);transition:transform .2s ease">' +
       '<div style="display:flex;align-items:center;justify-content:space-between;padding:2px 2px 13px;border-bottom:1px solid #ddd">' +
@@ -104,35 +102,59 @@ function authenticatedShell() {
       '</aside>' +
     '</div>';
 
-  const toggle = app.querySelector('#sidebar-toggle');
+  const toggle = document.createElement('button');
+  toggle.id = 'sidebar-toggle';
+  toggle.type = 'button';
+  toggle.setAttribute('aria-label', 'Open side menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.textContent = '☰';
+
+  const topbar = document.querySelector('.topbar');
+  const brand = topbar?.querySelector('.brand');
+
+  if (topbar && brand) {
+    topbar.insertBefore(toggle, brand);
+  }
+
   const drawer = app.querySelector('#classic-sidebar');
   const backdrop = app.querySelector('#sidebar-backdrop');
+
   const close = () => {
     drawer.style.transform = 'translateX(-105%)';
     backdrop.hidden = true;
     toggle.setAttribute('aria-expanded', 'false');
   };
+
   toggle.onclick = () => {
     const isOpen = toggle.getAttribute('aria-expanded') === 'true';
-    if (isOpen) close();
-    else {
+
+    if (isOpen) {
+      close();
+    } else {
       drawer.style.transform = 'translateX(0)';
       backdrop.hidden = false;
       toggle.setAttribute('aria-expanded', 'true');
     }
   };
+
   app.querySelector('#sidebar-close').onclick = close;
   backdrop.onclick = close;
-  drawer.querySelectorAll('a').forEach(link => link.addEventListener('click', close));
+
+  drawer.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', close);
+  });
+
   document.onkeydown = event => {
     if (event.key === 'Escape') close();
   };
 
   let responsive = document.querySelector('#bloxura-shell-responsive');
+
   if (!responsive) {
     responsive = document.createElement('style');
     responsive.id = 'bloxura-shell-responsive';
-    responsive.textContent = '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>aside{display:none!important}#sidebar-toggle{top:66px!important;left:10px!important}}';
+    responsive.textContent =
+      '@media(max-width:760px){.site-layout{grid-template-columns:1fr!important;padding-left:0!important}.site-layout>aside{display:none!important}}';
     document.head.appendChild(responsive);
   }
 }
