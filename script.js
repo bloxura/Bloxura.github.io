@@ -4,7 +4,7 @@ const userBox = document.querySelector('#user');
 const topLogin = document.querySelector('#top-login');
 
 const SUPABASE_URL = 'https://caintdyewpyvarjtumzf.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_pgiyhRwCTTboJpBYfpRZpg_bDA6cpHQ';
+const SUPABASE_KEY = 'sb_publishable_pgiyhRwCTbboJpBYfpRZpg_bDA6cpHQ';
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const games = [
