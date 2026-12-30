@@ -1,4 +1,3 @@
-
 const app = document.querySelector('#app');
 const userBox = document.querySelector('#user');
 const topLogin = document.querySelector('#top-login');
@@ -72,7 +71,6 @@ function authenticatedShell() {
       '<nav style="display:grid;gap:4px;margin:12px 0 20px">' +
         '<a href="#home" class="drawer-link">Home</a><a href="#games" class="drawer-link">Games</a><a href="#avatar" class="drawer-link">Avatar</a><a href="#friends" class="drawer-link">Friends</a>' +
       '</nav>' +
-      '<a href="#news" style="display:block;background:#fff;border:1px solid #ccc;color:inherit"><div style="padding:9px;background:#eee;border-bottom:1px solid #ddd;font-weight:bold">What&#39;s New</div><div style="padding:11px;color:#666;font-size:12px">Read the latest Bloxura updates and announcements.<p style="color:#0876b5;font-weight:bold">Read more »</p></div></a>' +
     '</aside>' +
     '<div class="site-layout" style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;width:min(1400px,97%);margin:16px auto;align-items:start">' +
       '<section id="page-content" style="min-width:0"></section>' +
@@ -230,18 +228,6 @@ const pages = {
         </section>
       </div>
     `;
-  },  async news() {
-    const host = pageHost();
-    host.innerHTML = `
-      <div class="box">
-        <h1>What's New</h1>
-        <p>Welcome to Bloxura Classic!</p>
-        <hr>
-        <h2>Bloxura Home</h2>
-        <p>Our classic-inspired Home page is getting a new look.</p>
-        <p class="muted">Bloxura Team</p>
-        <a href="#home">« Back to Home</a>
-      </div>`;
   },
 
   async friends() {
@@ -350,9 +336,7 @@ const pages = {
       host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(e.message)}</p></div>`;
     }
   }
-};
-
-/* PROFILE PAGE */
+};/* PROFILE PAGE */
 
 async function profilePage(nick) {
   const host = pageHost();
@@ -635,7 +619,7 @@ async function render() {
   }
 
   const page = route.toLowerCase();
-  const allowed = ['home','games','avatar','friends','news'];
+  const allowed = ['home','games','avatar','friends'];
 
   if (!allowed.includes(page)) {
     history.replaceState(null,'','#home');
