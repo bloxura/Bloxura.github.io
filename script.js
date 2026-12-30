@@ -1,3 +1,4 @@
+
 const app = document.querySelector('#app');
 const userBox = document.querySelector('#user');
 const topLogin = document.querySelector('#top-login');
@@ -50,18 +51,32 @@ async function loadMe(session = null) {
     id:profile.id,
     nick:profile.nick,
     colors:{head:profile.head,torso:profile.torso,legs:profile.legs},
+    avatarConfig:profile.avatar_config || {},
     birthday:profile.birthday || null,
     gender:profile.gender || null
   };
 }
 
-const avatar = colors => `
-  <div class="avatar">
-    <div class="head" style="background:${colors.head}"></div>
-    <div class="torso" style="background:${colors.torso}"></div>
-    <div class="legs" style="background:${colors.legs}"></div>
-  </div>
-`;
+const AVATAR_PRESETS = {
+  noob:{name:'Classic Noob',head:'#F5D328',torso:'#1769AA',legs:'#278447',hair:'',hat:'',mask:'',shirt:'Classic Blue Shirt',pants:'Classic Green Pants'},
+  bacon:{name:'Bacon',head:'#F2C9A5',torso:'#1769AA',legs:'#254B2B',hair:'Pal Hair',hat:'',mask:'',shirt:'Blue Motorcycle Shirt',pants:'Dark Green Jeans'},
+  classic2016:{name:'2016 Classic',head:'#F2C9A5',torso:'#222222',legs:'#171717',hair:'Black Shaggy',hat:'Green Paper Crown',mask:'Face Mask',shirt:'Classic Hoodie',pants:'Black Jeans'}
+};
+const DEFAULT_AVATAR = {...AVATAR_PRESETS.classic2016};
+
+const avatar = (colors, config={}) => {
+  const c={...DEFAULT_AVATAR,...(config||{}),...(colors||{})};
+  return `<div class="avatar avatar-classic">
+    <div class="avatar-hat">${escapeHTML(c.hat||'')}</div>
+    <div class="avatar-hair">${escapeHTML(c.hair||'')}</div>
+    <div class="head" style="background:${escapeHTML(c.head||'#F2C9A5')}">
+      <span class="avatar-eyes">• •</span><span class="avatar-mouth">⌣</span>
+    </div>
+    <div class="torso" style="background:${escapeHTML(c.torso||'#222')}"></div>
+    <div class="legs" style="background:${escapeHTML(c.legs||'#171717')}"></div>
+    ${c.mask ? '<div class="avatar-mask">▰</div>' : ''}
+  </div>`;
+};
 
 function authenticatedShell() {
   app.innerHTML =
@@ -123,6 +138,65 @@ function authenticatedShell() {
 }
 
 const pages = {
+  async avatar() {
+    const host=pageHost();
+    let config={...DEFAULT_AVATAR,...(me.avatarConfig||{})};
+    const items=[
+      ['Hair','Black Shaggy','hair'],['Hair','Pal Hair','hair'],['Hair','Brown Spiky Hair','hair'],
+      ['Hats','Green Paper Crown','hat'],['Hats','Classic Red Cap','hat'],['Hats','None','hat'],
+      ['Masks','Face Mask','mask'],['Masks','None','mask'],
+      ['Shirts','Classic Hoodie','shirt'],['Shirts','Blue Motorcycle Shirt','shirt'],['Shirts','Red Graphic Tee','shirt'],['Shirts','White Hoodie','shirt'],
+      ['Pants','Black Jeans','pants'],['Pants','Dark Green Jeans','pants'],['Pants','Blue Classic Pants','pants'],
+      ['Accessories','Frost Guard','accessory'],['Accessories','Classic Headphones','accessory'],['Accessories','Square Shades','accessory']
+    ];
+    const categories=['All','Hair','Hats','Masks','Shirts','Pants','Accessories'];
+    host.innerHTML=`<style>
+      .avatar-editor{font-family:Arial;color:#333}.avatar-editor *{box-sizing:border-box}
+      .ae-title{font-size:25px;font-weight:400;border-bottom:1px solid #ccc;padding-bottom:10px}
+      .ae-layout{display:grid;grid-template-columns:280px 1fr;gap:14px}
+      .ae-box{background:#fff;border:1px solid #c8c8c8;padding:13px;margin-bottom:13px}
+      .ae-preview{height:320px;background:linear-gradient(#e8f1f8,#fff);display:flex;align-items:center;justify-content:center}
+      .avatar-classic{position:relative;width:140px;height:250px;display:flex;align-items:center;flex-direction:column;padding-top:30px}
+      .avatar-classic .head{position:relative;width:72px;height:68px;border:2px solid #777;border-radius:3px;display:flex;justify-content:center;align-items:center;color:#222}
+      .avatar-eyes{font-size:21px;letter-spacing:8px;margin-left:8px}
+      .avatar-mouth{position:absolute;top:37px;font-size:18px}
+      .avatar-classic .torso{width:92px;height:82px;border:2px solid #777;margin-top:4px}
+      .avatar-classic .legs{width:92px;height:58px;border:2px solid #777;margin-top:3px}
+      .avatar-hat,.avatar-hair{position:absolute;top:0;z-index:2;font-size:11px;font-weight:bold;color:#287a36;text-align:center}
+      .avatar-hair{top:12px;color:#49301f}
+      .avatar-mask{position:absolute;top:63px;z-index:4;background:#333;color:#fff;font-size:8px;padding:3px 8px}
+      .ae-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+      .ae-tabs button,.ae-item,.ae-preset{border:1px solid #aaa;background:#f4f4f4;padding:8px;cursor:pointer}
+      .ae-tabs button.active{background:#dceeff;border-color:#3986c5}
+      .ae-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+      .ae-item{text-align:left;min-height:60px}
+      .ae-item b{display:block;font-size:12px}.ae-item small{color:#777}
+      .ae-presets{display:flex;gap:7px;flex-wrap:wrap}
+      .ae-save{background:#1683c7;color:#fff;border:0;padding:10px 16px;font-weight:bold;cursor:pointer}
+      @media(max-width:650px){.ae-layout{grid-template-columns:1fr}.ae-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    </style>
+    <div class="avatar-editor"><h1 class="ae-title">Avatar Editor</h1><div class="ae-layout"><div>
+      <section class="ae-box"><b>Preview</b><div class="ae-preview" id="ae-preview">${avatar(me.colors,config)}</div>
+      <p><b id="ae-name">${escapeHTML(config.name||'Custom Avatar')}</b></p>
+      <button class="ae-save" id="ae-save">Save Avatar</button><p id="ae-status" aria-live="polite"></p></section>
+      <section class="ae-box"><b>Classic outfits</b><div class="ae-presets" style="margin-top:9px">
+        <button class="ae-preset" data-preset="noob">Classic Noob</button>
+        <button class="ae-preset" data-preset="bacon">Bacon</button>
+        <button class="ae-preset" data-preset="classic2016">2016 Classic</button>
+      </div></section></div>
+      <section class="ae-box"><b>Marketplace</b><div class="ae-tabs" id="ae-tabs">${categories.map(c=>`<button data-cat="${c}" class="${c==='All'?'active':''}">${c}</button>`).join('')}</div>
+      <div class="ae-grid" id="ae-grid"></div></section>
+    </div></div>`;
+    let category='All';
+    const preview=()=>{host.querySelector('#ae-preview').innerHTML=avatar(me.colors,config);host.querySelector('#ae-name').textContent=config.name||'Custom Avatar';};
+    const renderItems=()=>{host.querySelector('#ae-grid').innerHTML=items.filter(i=>category==='All'||i[0]===category).map(i=>`<button class="ae-item" data-key="${i[2]}" data-name="${escapeHTML(i[1])}"><b>${escapeHTML(i[1])}</b><small>${i[0]}</small></button>`).join('');};
+    renderItems();
+    host.querySelector('#ae-tabs').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;host.querySelectorAll('#ae-tabs button').forEach(x=>x.classList.toggle('active',x===b));renderItems();};
+    host.querySelector('#ae-grid').onclick=e=>{const b=e.target.closest('[data-key]');if(!b)return;config[b.dataset.key]=b.dataset.name==='None'?'':b.dataset.name;config.name='Custom Avatar';preview();};
+    host.querySelector('.ae-presets').onclick=e=>{const b=e.target.closest('[data-preset]');if(!b)return;config={...AVATAR_PRESETS[b.dataset.preset]};preview();};
+    host.querySelector('#ae-save').onclick=async()=>{const status=host.querySelector('#ae-status');status.textContent='Saving...';try{await run(db.from('profiles').update({avatar_config:config}).eq('id',me.id));me.avatarConfig={...config};status.textContent='Avatar saved!';}catch(err){status.textContent='Could not save: '+err.message;}};
+  },
+
   async home() {
     const host = pageHost();
     let friendProfiles = [];
@@ -181,13 +255,10 @@ const pages = {
 
       <div class="classic-home">
         <h1 class="home-title">Home</h1>
-
         <section class="home-welcome">
-          ${avatar(me.colors)}
-          <div>
-            <h2>Hello, ${escapeHTML(me.nick)}!</h2>
-            <a href="#profile/${encodeURIComponent(me.nick)}">View My Profile</a>
-          </div>
+          ${avatar(me.colors,me.avatarConfig)}
+          <div><h2>Hello, ${escapeHTML(me.nick)}!</h2>
+            <a href="#profile/${encodeURIComponent(me.nick)}">View My Profile</a></div>
         </section>
 
         <section class="home-section">
@@ -196,8 +267,7 @@ const pages = {
             ${friendProfiles.length ? `<div class="home-friend-row">
               ${friendProfiles.map(p => `<a class="home-friend" href="#profile/${encodeURIComponent(p.nick)}">
                 ${avatar({head:p.head,torso:p.torso,legs:p.legs})}
-                <span>${escapeHTML(p.nick)}</span>
-              </a>`).join('')}
+                <span>${escapeHTML(p.nick)}</span></a>`).join('')}
             </div>` : '<p class="home-empty">You have no friends yet. Add friends to see them here!</p>'}
           </div>
         </section>
@@ -336,8 +406,9 @@ const pages = {
       host.innerHTML = `<div class="box"><h1>Friends</h1><p>${escapeHTML(e.message)}</p></div>`;
     }
   }
-};/* PROFILE PAGE */
+};
 
+/* PROFILE PAGE */
 async function profilePage(nick) {
   const host = pageHost();
   host.innerHTML = '<div class="box">Loading profile...</div>';
@@ -376,7 +447,7 @@ async function profilePage(nick) {
         <div class="profile-banner">
           <div class="profile-avatar">${avatar({
             head:profile.head,torso:profile.torso,legs:profile.legs
-          })}</div>
+          },profile.avatar_config || {})}</div>
           <div class="profile-heading">
             <h1>${escapeHTML(profile.nick)}</h1>
             <p class="profile-status"><span class="offline-dot"></span> Offline</p>
@@ -627,7 +698,7 @@ async function render() {
     return;
   }
 
-  if (page === 'games' || page === 'avatar') {
+  if (page === 'games') {
     await pages.home();
     return;
   }
