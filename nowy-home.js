@@ -90,7 +90,11 @@
           .hm-face .avatar-eyes{font-size:10px;letter-spacing:3px;margin:-5px 0 0 3px}
           .hm-face .avatar-mouth{position:absolute;top:14px;font-size:10px}
           .hm-hello .hm-face{margin:0;width:100px;height:100px}
-          .hm-hello .hm-face .avatar{zoom:1.4}
+          .hm-hello .hm-face .avatar{
+           zoom:1.4;
+           margin:0;
+           transform:translateX(-3px);
+          }
 
           .hm-section{margin-bottom:18px}
           .hm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
