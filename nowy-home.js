@@ -83,6 +83,11 @@
 
           /* mini avatar */
           .hm-face{flex:none;width:70px;height:70px;margin:0 auto;border-radius:50%;background:#fff;border:1px solid #c3c3c3;overflow:hidden;display:flex;justify-content:center}
+          .hm-face .head,
+.hm-face .torso{
+  left:auto;
+  transform:none;
+}
           .hm-face .avatar{position:relative;display:flex;flex-direction:column;align-items:center;width:70px;height:auto;margin:0;padding:12px 0 0}
           .hm-face .head{position:relative;width:32px;height:30px;border:1px solid #777;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#222}
           .hm-face .torso{flex:none;width:46px;height:36px;border:1px solid #777;margin-top:2px}
